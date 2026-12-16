@@ -53,7 +53,8 @@
         html.dark .bg-slate-100, html.dark .bg-skybrand-50\/70 { background-color:#2E2A24; }
         html.dark .text-navy-900, html.dark .text-slate-800 { color:#F3EEE3; }
         html.dark .text-slate-700 { color:#DDD6C9; }
-        html.dark section .text-slate-600:not(footer *), html.dark #order-modal .text-slate-600, html.dark #auth-modal .text-slate-600 { color:#BDB6A9; }
+        html.dark section .text-slate-600:not(footer *), html.dark #order-modal .text-slate-600, html.dark #auth-modal .text-slate-600, html.dark #profile-modal .text-slate-600 { color:#BDB6A9; }
+        html.dark #profile-modal .text-slate-500 { color:#A39C90; }
         html.dark section .text-slate-500, html.dark #order-modal .text-slate-500 { color:#A39C90; }
         html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/70,
         html.dark .border-slate-200\/80, html.dark .border-slate-200\/60, html.dark .border-skybrand-200 { border-color:#3A352D; }
@@ -100,6 +101,7 @@
 
                 <!-- زر القائمة الجانبية للجوال -->
                 <div class="xl:hidden flex items-center gap-2">
+                    <button type="button" class="account-icon hidden w-11 h-11 rounded-xl bg-white/5 border border-white/10 text-goldbrand-400 cursor-pointer"><i class="fa-solid fa-user"></i></button>
                     <button type="button" class="theme-toggle w-11 h-11 rounded-xl bg-white/5 border border-white/10 text-goldbrand-400 cursor-pointer" aria-label="تبديل الوضع الليلي والنهاري"><i class="fa-solid fa-moon"></i></button>
                     <button id="mobile-menu-btn" aria-label="فتح القائمة" class="text-slate-200 hover:text-white p-2.5 rounded-xl bg-white/5 border border-white/10 focus:outline-none">
                         <i class="fa-solid fa-bars text-xl"></i>
@@ -802,6 +804,23 @@
         </div>
     </div>
 
+    <!-- ==================== نافذة الملف الشخصي وطلباتي ==================== -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+            <button type="button" id="profile-close" aria-label="إغلاق النافذة" class="absolute top-5 left-5 w-9 h-9 rounded-xl bg-slate-100 text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="font-heading text-xl font-black text-navy-900 mb-4">الملف الشخصي</h3>
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1 text-sm">
+                <p id="profile-name" class="font-bold text-navy-900 text-base"></p>
+                <p id="profile-email" class="text-slate-600 break-all"></p>
+                <p id="profile-since" class="text-slate-500 text-xs"></p>
+            </div>
+            <h4 class="font-heading font-bold text-navy-900 mt-6 mb-3">طلباتي</h4>
+            <p id="requests-state" class="text-sm text-slate-500"></p>
+            <div id="requests-list" class="space-y-3"></div>
+            <button type="button" id="logout-button" class="mt-6 w-full py-3 rounded-xl bg-slate-100 text-navy-900 font-bold cursor-pointer">تسجيل الخروج</button>
+        </div>
+    </div>
+
     <!-- ==================== زر واتساب العائم السريع ==================== -->
     <a href="https://wa.me/966552300605?text=مرحباً%20منصة%20رأي،%20أحتاج%20مساعدة%20في%20إنجاز%20خدمة%20إلكترونية" target="_blank" rel="noopener noreferrer" aria-label="تواصل معنا عبر واتساب" class="fixed bottom-6 left-6 z-40 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-2xl shadow-emerald-500/40 flex items-center justify-center text-3xl transition-transform hover:scale-110">
         <i class="fa-brands fa-whatsapp"></i>
@@ -1130,7 +1149,7 @@
         // معالجة إرسال طلب الخدمة والاشتراك في الباقات
         modalOrderForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const ref = '#RAY-' + Math.floor(1000 + Math.random() * 9000);
+            const ref = '#RAY-' + Math.floor(100000 + Math.random() * 900000);
             const file = modalFileInput.files[0];
             const extra = { 'رقم المرجع': ref };
             if (file) extra['اسم المرفق'] = file.name;
@@ -1283,16 +1302,72 @@
         });
 
         function paintAuthButtons() {
+            document.querySelectorAll('.account-icon').forEach(b => {
+                b.classList.toggle('hidden', !sb);
+                b.setAttribute('aria-label', currentUser ? 'ملفي الشخصي' : 'تسجيل الدخول');
+            });
             authButtons.forEach(b => {
                 b.classList.toggle('hidden', !sb);
-                b.textContent = currentUser ? 'تسجيل الخروج' : 'تسجيل الدخول';
-                b.title = currentUser ? userName() : '';
+                b.textContent = currentUser ? 'ملفي الشخصي' : 'تسجيل الدخول';
             });
         }
-        authButtons.forEach(b => b.addEventListener('click', async () => {
+        authButtons.forEach(b => b.addEventListener('click', () => {
             if (!currentUser) { setAuthMode(false); openAuthModal(); return; }
+            openProfile();
+        }));
+
+        // الملف الشخصي وقائمة الطلبات
+        const profileModal = document.getElementById('profile-modal');
+        const requestsList = document.getElementById('requests-list');
+        const requestsState = document.getElementById('requests-state');
+        const formatDate = value => new Date(value).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        function closeProfile() { profileModal.classList.replace('flex', 'hidden'); }
+
+        async function openProfile() {
+            closeMobileDrawer();
+            document.getElementById('profile-name').textContent = userName() || 'عميل';
+            document.getElementById('profile-email').textContent = currentUser.email;
+            document.getElementById('profile-since').textContent = currentUser.created_at ? `عضو منذ ${formatDate(currentUser.created_at)}` : '';
+            requestsList.replaceChildren();
+            requestsState.textContent = 'جاري تحميل الطلبات...';
+            profileModal.classList.replace('hidden', 'flex');
+
+            const userId = currentUser.id;
+            const { data, error } = await sb.from('requests')
+                .select('ref, service, service_type, created_at')
+                .eq('user_id', userId)
+                .order('created_at', { ascending: false });
+            if (currentUser?.id !== userId) return;
+            if (error) { console.error(error); requestsState.textContent = 'تعذر تحميل الطلبات، حاول لاحقاً.'; return; }
+            requestsState.textContent = data.length ? `عدد الطلبات: ${data.length}` : 'لا توجد طلبات حتى الآن.';
+            requestsList.replaceChildren(...data.map(item => {
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border border-slate-200 p-4';
+                const line = (text, className) => {
+                    const p = document.createElement('p');
+                    p.textContent = text;
+                    p.className = className;
+                    card.append(p);
+                };
+                line(`رقم الطلب: ${item.ref}`, 'font-bold text-skybrand-500');
+                line(item.service_type ? `${item.service} - ${item.service_type}` : item.service, 'text-sm text-navy-900 mt-1');
+                line(formatDate(item.created_at), 'text-xs text-slate-500 mt-1');
+                return card;
+            }));
+        }
+
+        document.getElementById('profile-close').addEventListener('click', closeProfile);
+        profileModal.addEventListener('click', e => { if (e.target === profileModal) closeProfile(); });
+        document.getElementById('logout-button').addEventListener('click', async () => {
             await sb.auth.signOut();
             modalOrderForm.reset();
+            requestsList.replaceChildren();
+            closeProfile();
+        });
+        document.querySelectorAll('.account-icon').forEach(b => b.addEventListener('click', () => {
+            if (!currentUser) { setAuthMode(false); openAuthModal(); return; }
+            openProfile();
         }));
         paintAuthButtons();
         if (sb) {
