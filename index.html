@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة إنجاز | للخدمات الإلكترونية والمعاملات الرقمية المتكاملة</title>
+    
+    <!-- خطوط Google Fonts العربية (Tajawal & Cairo) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- مكتبة Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- تخصيص الألوان والخطوط في Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        heading: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#050E1D',
+                            900: '#0A192F',
+                            800: '#112240',
+                            700: '#1D3557',
+                        },
+                        skybrand: {
+                            400: '#38BDF8',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                        },
+                        goldbrand: {
+                            400: '#FBBF24',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                        },
+                        tealbrand: {
+                            400: '#2DD4BF',
+                            500: '#14B8A6',
+                            600: '#0D9488',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-skybrand-500 selection:text-white overflow-x-hidden">
+
+    <!-- ==================== 1. شريط التنقل العلوي الثابت (Navbar) ==================== -->
+    <header id="navbar" class="fixed top-0 inset-x-0 z-50 bg-navy-900/95 backdrop-blur-md border-b border-white/10 transition-all duration-300 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- شعار المنصة -->
+                <a href="#home" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-skybrand-400 via-tealbrand-500 to-navy-800 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-skybrand-500/30 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-bolt text-goldbrand-400"></i>
+                    </div>
+                    <div>
+                        <span class="font-heading text-2xl font-black text-white tracking-tight">إنجاز<span class="text-goldbrand-400">.</span></span>
+                        <span class="block text-xs text-skybrand-300 -mt-1 font-medium">للخدمات الإلكترونية</span>
+                    </div>
+                </a>
+
+                <!-- روابط التنقل للشاشات الكبيرة -->
+                <nav class="hidden lg:flex items-center gap-7">
+                    <a href="#home" class="text-slate-200 hover:text-skybrand-400 font-medium transition-colors">الرئيسية</a>
+                    <a href="#services" class="text-slate-200 hover:text-skybrand-400 font-medium transition-colors">الخدمات</a>
+                    <a href="#how-it-works" class="text-slate-200 hover:text-skybrand-400 font-medium transition-colors">خطوات العمل</a>
+                    <a href="#pricing" class="text-slate-200 hover:text-skybrand-400 font-medium transition-colors">باقات الأسعار</a>
+                    <a href="#faq" class="text-slate-200 hover:text-skybrand-400 font-medium transition-colors">الأسئلة الشائعة</a>
+                    <a href="#contact" class="text-slate-200 hover:text-skybrand-400 font-medium transition-colors">تواصل معنا</a>
+                </nav>
+
+                <!-- زر اطلب خدمة الآن -->
+                <div class="hidden lg:flex items-center">
+                    <button onclick="openOrderModal('طلب خدمة سريعة مخصصة')" class="bg-gradient-to-l from-goldbrand-500 to-goldbrand-400 hover:from-goldbrand-600 hover:to-goldbrand-500 text-navy-950 font-heading font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-goldbrand-500/20 transition-all transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>اطلب خدمة الآن</span>
+                    </button>
+                </div>
+
+                <!-- زر القائمة الجانبية للجوال -->
+                <div class="lg:hidden">
+                    <button id="mobile-menu-btn" aria-label="فتح القائمة" class="text-slate-200 hover:text-white p-2.5 rounded-xl bg-white/5 border border-white/10 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- القائمة الجانبية المتجاوبة للجوال (Mobile Drawer) -->
+    <div id="mobile-drawer-overlay" class="fixed inset-0 bg-navy-950/70 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+    <aside id="mobile-drawer" class="fixed top-0 right-0 bottom-0 w-72 max-w-[85vw] bg-navy-900 border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col justify-between p-6 shadow-2xl">
+        <div>
+            <div class="flex items-center justify-between pb-6 border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-skybrand-500 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-bolt text-goldbrand-400"></i>
+                    </div>
+                    <span class="font-heading text-xl font-black text-white">إنجاز<span class="text-goldbrand-400">.</span></span>
+                </div>
+                <button id="close-drawer-btn" aria-label="إغلاق القائمة" class="text-slate-400 hover:text-white p-2 rounded-lg bg-white/5">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <nav class="mt-6 space-y-2">
+                <a href="#home" class="drawer-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-skybrand-400 font-medium transition-colors">الرئيسية</a>
+                <a href="#services" class="drawer-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-skybrand-400 font-medium transition-colors">الخدمات</a>
+                <a href="#how-it-works" class="drawer-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-skybrand-400 font-medium transition-colors">خطوات العمل</a>
+                <a href="#pricing" class="drawer-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-skybrand-400 font-medium transition-colors">باقات الأسعار</a>
+                <a href="#faq" class="drawer-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-skybrand-400 font-medium transition-colors">الأسئلة الشائعة</a>
+                <a href="#contact" class="drawer-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-skybrand-400 font-medium transition-colors">تواصل معنا</a>
+            </nav>
+        </div>
+        <div class="pt-6 border-t border-white/10">
+            <button onclick="closeMobileDrawer(); openOrderModal('طلب خدمة سريعة مخصصة')" class="w-full bg-gradient-to-l from-goldbrand-500 to-goldbrand-400 text-navy-950 font-heading font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>اطلب خدمة الآن</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== 2. قسم الواجهة الرئيسية (Hero Section) ==================== -->
+    <section id="home" class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 bg-gradient-to-b from-navy-950 via-navy-900 to-navy-800 text-white overflow-hidden">
+        <!-- إضاءات خلفية جمالية -->
+        <div class="absolute top-16 right-10 w-80 h-80 bg-skybrand-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-10 left-10 w-96 h-96 bg-tealbrand-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- النصوص وأزرار الدعوة لاتخاذ إجراء -->
+                <div class="lg:col-span-7 text-center lg:text-right space-y-6">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-skybrand-300 text-sm font-medium">
+                        <span class="w-2.5 h-2.5 rounded-full bg-goldbrand-400 animate-pulse"></span>
+                        <span>شريكك الرقمي المعتمد لإنجاز المعاملات والأعمال</span>
+                    </div>
+
+                    <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
+                        نُنجز خدماتك الإلكترونية
+                        <span class="text-transparent bg-clip-text bg-gradient-to-l from-skybrand-400 via-tealbrand-400 to-goldbrand-400 block mt-2">
+                            بسرعة فائقة وموثوقية تامة
+                        </span>
+                    </h1>
+
+                    <p class="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        منصة متكاملة لإنجاز كافة المعاملات الحكومية والتجارية، وتأسيس المنشآت، وتقديم الحلول الرقمية وتطوير المواقع والمتاجر الإلكترونية بكل احترافية وأمان.
+                    </p>
+
+                    <!-- أزرار الإجراءات الرئيسية -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#services" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-skybrand-500 hover:bg-skybrand-600 text-white font-heading font-bold text-lg shadow-xl shadow-skybrand-500/25 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
+                            <span>استكشف الخدمات</span>
+                            <i class="fa-solid fa-arrow-left text-sm"></i>
+                        </a>
+                        <a href="https://wa.me/966552300605?text=السلام%20عليكم،%20أرغب%20في%20الاستفسار%20عن%20خدمات%20منصة%20إنجاز" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-400/40 text-emerald-300 font-heading font-bold text-lg backdrop-blur-sm transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
+                            <i class="fa-brands fa-whatsapp text-2xl text-emerald-400"></i>
+                            <span>تواصل عبر واتساب</span>
+                        </a>
+                    </div>
+
+                    <!-- الإحصائيات السريعة -->
+                    <div class="grid grid-cols-3 gap-4 pt-8 border-t border-white/10 max-w-xl mx-auto lg:mx-0">
+                        <div class="bg-white/5 rounded-2xl p-3.5 border border-white/5">
+                            <div class="font-heading text-2xl sm:text-3xl font-black text-goldbrand-400">+15,000</div>
+                            <div class="text-xs sm:text-sm text-slate-300 mt-1">معاملة منجزة</div>
+                        </div>
+                        <div class="bg-white/5 rounded-2xl p-3.5 border border-white/5">
+                            <div class="font-heading text-2xl sm:text-3xl font-black text-skybrand-400">4.9 / 5</div>
+                            <div class="text-xs sm:text-sm text-slate-300 mt-1">تقييم العملاء</div>
+                        </div>
+                        <div class="bg-white/5 rounded-2xl p-3.5 border border-white/5">
+                            <div class="font-heading text-2xl sm:text-3xl font-black text-tealbrand-400">24/7</div>
+                            <div class="text-xs sm:text-sm text-slate-300 mt-1">دعم فني متواصل</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بطاقة العرض التفاعلية في الواجهة -->
+                <div class="lg:col-span-5">
+                    <div class="relative bg-white/5 border border-white/15 rounded-3xl p-6 sm:p-8 backdrop-blur-md shadow-2xl">
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-tealbrand-500/20 text-tealbrand-400 flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-heading font-bold text-white text-base">إنجاز فوري ومضمون</h3>
+                                    <p class="text-xs text-slate-400">تحديثات لحظية لحالة معاملتك</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span>
+                                نشط الآن
+                            </span>
+                        </div>
+
+                        <div class="space-y-3.5">
+                            <div class="p-4 rounded-2xl bg-navy-950/70 border border-white/10 flex items-center justify-between hover:border-skybrand-400/40 transition-colors">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-skybrand-500/15 text-skybrand-400 flex items-center justify-center">
+                                        <i class="fa-solid fa-building-columns"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-sm text-white">إصدار السجل التجاري وعقد التأسيس</p>
+                                        <p class="text-xs text-slate-400">مدة الإنجاز: خلال 60 دقيقة</p>
+                                    </div>
+                                </div>
+                                <span class="text-goldbrand-400 font-bold text-sm whitespace-nowrap">249 ر.س</span>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-navy-950/70 border border-white/10 flex items-center justify-between hover:border-tealbrand-400/40 transition-colors">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-tealbrand-500/15 text-tealbrand-400 flex items-center justify-center">
+                                        <i class="fa-solid fa-laptop-code"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-sm text-white">تصميم متجر إلكتروني احترافي</p>
+                                        <p class="text-xs text-slate-400"></p>
+                                    </div>
+                                </div>
+                                <span class="text-goldbrand-400 font-bold text-sm whitespace-nowrap">1,499 ر.س</span>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-navy-950/70 border border-white/10 flex items-center justify-between hover:border-goldbrand-400/40 transition-colors">
+                                <div class="flex items-center gap-3">
+                                   
+                                     <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-tealbrand-500/15 text-tealbrand-400 flex items-center justify-center">
+                                        <i class="fa-solid fa-laptop-code"></i>
+                                    </div>
+                                        <p class="font-bold text-sm text-white">خدمات أبشر والجوازات والمرور</p>
+                                        <p class="text-xs text-slate-400"></p>
+                                    </div>
+                                </div>
+                                <span class="text-goldbrand-400 font-bold text-sm whitespace-nowrap">99 ر.س</span>
+                            </div>
+                        </div>
+
+                        <button onclick="openOrderModal('طلب خدمة سريعة من الواجهة')" class="mt-6 w-full py-3.5 rounded-2xl bg-gradient-to-l from-skybrand-500 to-tealbrand-500 hover:opacity-95 text-white font-heading font-bold shadow-lg transition-all cursor-pointer">
+                            ابدأ معاملتك الآن
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. قسم الخدمات الإلكترونية والبحث والفلترة ==================== -->
+    <section id="services" class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- عنوان القسم -->
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="text-skybrand-600 font-bold text-sm bg-skybrand-500/10 px-4 py-1.5 rounded-full">دليل الخدمات الإلكترونية</span>
+                <h2 class="font-heading text-3xl sm:text-4xl font-black text-navy-900 mt-4">كافة خدماتك الرقمية في مكان واحد</h2>
+                <p class="text-slate-600 mt-3 text-lg">ابحث عن الخدمة المطلوبة أو اختر التصنيف المناسب واطلبها إلكترونياً في ثوانٍ.</p>
+            </div>
+
+            <!-- شريط البحث الفوري -->
+            <div class="max-w-2xl mx-auto mb-8">
+                <div class="relative">
+                    <input type="text" id="service-search-input" placeholder="ابحث عن خدمة... (مثال: سجل تجاري، متجر إلكتروني، تأشيرة، ضريبة)" class="w-full pl-12 pr-5 py-4 rounded-2xl bg-white border border-slate-200 shadow-sm focus:border-skybrand-500 focus:ring-4 focus:ring-skybrand-500/15 outline-none text-slate-800 placeholder-slate-400 transition-all">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تبويبات الفلترة حسب الفئة -->
+            <div id="category-tabs" class="flex flex-wrap items-center justify-center gap-2.5 mb-12">
+                <button data-category="all" class="cat-tab active px-5 py-2.5 rounded-xl font-bold text-sm transition-all bg-navy-900 text-white shadow-md cursor-pointer">
+                    الكل
+                </button>
+                <button data-category="individuals" class="cat-tab px-5 py-2.5 rounded-xl font-bold text-sm transition-all bg-white text-slate-700 hover:bg-skybrand-50 border border-slate-200 cursor-pointer">
+                    <i class="fa-solid fa-user ml-1.5 text-skybrand-500"></i>
+                    خدمات الأفراد
+                </button>
+                <button data-category="business" class="cat-tab px-5 py-2.5 rounded-xl font-bold text-sm transition-all bg-white text-slate-700 hover:bg-skybrand-50 border border-slate-200 cursor-pointer">
+                    <i class="fa-solid fa-briefcase ml-1.5 text-goldbrand-500"></i>
+                    خدمات الأعمال والشركات
+                </button>
+                <button data-category="gov" class="cat-tab px-5 py-2.5 rounded-xl font-bold text-sm transition-all bg-white text-slate-700 hover:bg-skybrand-50 border border-slate-200 cursor-pointer">
+                    <i class="fa-solid fa-landmark ml-1.5 text-tealbrand-600"></i>
+                    الخدمات الحكومية
+                </button>
+                <button data-category="digital" class="cat-tab px-5 py-2.5 rounded-xl font-bold text-sm transition-all bg-white text-slate-700 hover:bg-skybrand-50 border border-slate-200 cursor-pointer">
+                    <i class="fa-solid fa-laptop-code ml-1.5 text-indigo-600"></i>
+                    التصميم والتطوير الرقمي
+                </button>
+            </div>
+
+            <!-- شبكة عرض بطاقات الخدمات (تُدار بواسطة JavaScript) -->
+            <div id="services-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+
+            <!-- رسالة في حال عدم وجود نتائج بحث -->
+            <div id="no-services-msg" class="hidden text-center py-14 bg-white rounded-3xl border border-slate-200">
+                <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-4">
+                    <i class="fa-solid fa-search-minus"></i>
+                </div>
+                <h3 class="font-heading text-xl font-bold text-navy-900">لم نجد خدمات مطابقة لبحثك</h3>
+                <p class="text-slate-500 mt-2 mb-5">يمكنك طلب أي خدمة مخصصة وسنقوم بتنفيذها لك فوراً.</p>
+                <button onclick="openOrderModal('طلب خدمة مخصصة غير مدرجة')" class="px-6 py-3 rounded-xl bg-skybrand-500 hover:bg-skybrand-600 text-white font-bold transition-colors cursor-pointer">
+                    اطلب خدمة مخصصة الآن
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. قسم خطوات العمل / لماذا تختارنا ==================== -->
+    <section id="how-it-works" class="py-20 bg-white border-y border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-tealbrand-600 font-bold text-sm bg-tealbrand-500/10 px-4 py-1.5 rounded-full">كيف نعمل؟</span>
+                <h2 class="font-heading text-3xl sm:text-4xl font-black text-navy-900 mt-4">ثلاث خطوات بسيطة تفصلك عن إنجاز معاملتك</h2>
+                <p class="text-slate-600 mt-3 text-lg">صممنا رحلة العميل لتكون سريعة، شفافة، وخالية من أي تعقيدات إدارية.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+                <!-- خط ربط بصري للشاشات الكبيرة -->
+                <div class="hidden md:block absolute top-14 right-1/6 left-1/6 h-0.5 bg-gradient-to-l from-skybrand-200 via-tealbrand-300 to-goldbrand-300 z-0"></div>
+
+                <!-- الخطوة 1 -->
+                <div class="relative z-10 bg-slate-50 rounded-3xl p-8 border border-slate-200/80 text-center hover:shadow-lg transition-all">
+                    <div class="w-16 h-16 rounded-2xl bg-navy-900 text-goldbrand-400 font-heading text-2xl font-black flex items-center justify-center mx-auto mb-6 shadow-lg shadow-navy-900/20">
+                        1
+                    </div>
+                    <h3 class="font-heading text-xl font-bold text-navy-900 mb-3">اختر الخدمة المطلوبة</h3>
+                    <p class="text-slate-600 leading-relaxed text-sm">
+                        تصفح قائمة خدماتنا المتنوعة للأفراد أو الشركات، واختر الخدمة التي تناسب احتياجك واضغط على "اطلب الخدمة".
+                    </p>
+                </div>
+
+                <!-- الخطوة 2 -->
+                <div class="relative z-10 bg-slate-50 rounded-3xl p-8 border border-slate-200/80 text-center hover:shadow-lg transition-all">
+                    <div class="w-16 h-16 rounded-2xl bg-skybrand-500 text-white font-heading text-2xl font-black flex items-center justify-center mx-auto mb-6 shadow-lg shadow-skybrand-500/25">
+                        2
+                    </div>
+                    <h3 class="font-heading text-xl font-bold text-navy-900 mb-3">أرفق البيانات والمتطلبات</h3>
+                    <p class="text-slate-600 leading-relaxed text-sm">
+                        أدخل بيانات التواصل الأساسية وتفاصيل طلبك، وسيتواصل معك مختصنا فوراً لتأكيد الطلب واستلام المستندات بأمان.
+                    </p>
+                </div>
+
+                <!-- الخطوة 3 -->
+                <div class="relative z-10 bg-slate-50 rounded-3xl p-8 border border-slate-200/80 text-center hover:shadow-lg transition-all">
+                    <div class="w-16 h-16 rounded-2xl bg-tealbrand-500 text-white font-heading text-2xl font-black flex items-center justify-center mx-auto mb-6 shadow-lg shadow-tealbrand-500/25">
+                        3
+                    </div>
+                    <h3 class="font-heading text-xl font-bold text-navy-900 mb-3">استلم معاملتك منجزة</h3>
+                    <p class="text-slate-600 leading-relaxed text-sm">
+                        نباشر التنفيذ فوراً ونبقيك على اطلاع لحظي حتى تصلك معاملتك أو مشروعك الرقمي مكتملاً بأعلى جودة.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. قسم باقات الاشتراك للشركات والمؤسسات ==================== -->
+    <section id="pricing" class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-goldbrand-600 font-bold text-sm bg-goldbrand-500/15 px-4 py-1.5 rounded-full">باقات الأعمال والشركات</span>
+                <h2 class="font-heading text-3xl sm:text-4xl font-black text-navy-900 mt-4">حلول اشتراك شهرية لإدارة منشأتك بكفاءة</h2>
+                <p class="text-slate-600 mt-3 text-lg">وفّر تكاليف التوظيف الإداري واترك لنا إدارة منصاتك الحكومية والرقمية باشتراك شهري مرن.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+                <!-- باقة البداية -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-xl transition-all">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-heading text-2xl font-bold text-navy-900">باقة البداية</h3>
+                            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">للمؤسسات الناشئة</span>
+                        </div>
+                        <p class="text-slate-500 text-sm mb-6">مثالية للمشاريع الصغيرة ورواد الأعمال لإدارة المنصات الأساسية.</p>
+                        <div class="mb-6 pb-6 border-b border-slate-100">
+                            <span class="font-heading text-4xl font-black text-navy-900">499</span>
+                            <span class="text-slate-500 font-bold mr-1">ر.س / شهرياً</span>
+                        </div>
+                        <ul class="space-y-3.5 text-sm text-slate-700 mb-8">
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-tealbrand-500"></i> إدارة منصة قوى والتأمينات الاجتماعية</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-tealbrand-500"></i> حتى 5 معاملات حكومية شهرياً</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-tealbrand-500"></i> تذكير بمواعيد تجديد الرخص والسجلات</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-tealbrand-500"></i> دعم فني عبر الواتساب</li>
+                        </ul>
+                    </div>
+                    <button onclick="openOrderModal('الاشتراك في باقة البداية (499 ر.س/شهرياً)')" class="w-full py-3.5 rounded-2xl bg-slate-100 hover:bg-navy-900 hover:text-white text-navy-900 font-heading font-bold transition-colors cursor-pointer">
+                        اختر باقة البداية
+                    </button>
+                </div>
+
+                <!-- باقة الأعمال (الأكثر طلباً) -->
+                <div class="bg-navy-900 text-white rounded-3xl p-8 border-2 border-goldbrand-400 shadow-2xl relative flex flex-col justify-between transform lg:-translate-y-3">
+                    <div class="absolute -top-4 right-8 bg-gradient-to-l from-goldbrand-500 to-goldbrand-400 text-navy-950 font-heading font-bold text-xs px-4 py-1.5 rounded-full shadow-md">
+                        الأكثر طلباً للشركات
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-heading text-2xl font-bold text-white">باقة الأعمال</h3>
+                            <span class="px-3 py-1 rounded-full bg-white/10 text-skybrand-300 text-xs font-bold">نمو متسارع</span>
+                        </div>
+                        <p class="text-slate-300 text-sm mb-6">إدارة شاملة للمنصات الحكومية والموارد البشرية مع أولوية التنفيذ.</p>
+                        <div class="mb-6 pb-6 border-b border-white/10">
+                            <span class="font-heading text-4xl font-black text-goldbrand-400">999</span>
+                            <span class="text-slate-300 font-bold mr-1">ر.س / شهرياً</span>
+                        </div>
+                        <ul class="space-y-3.5 text-sm text-slate-200 mb-8">
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-goldbrand-400"></i> إدارة كاملة (قوى، مدد، مقيم، التأمينات، الزكاة)</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-goldbrand-400"></i> حتى 15 معاملة حكومية وتجارية شهرياً</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-goldbrand-400"></i> رفع ملفات حماية الأجور الشهرية</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-goldbrand-400"></i> مدير حساب مخصص لمتابعة منشأتك</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-goldbrand-400"></i> خصم 20% على خدمات التصميم والبرمجة</li>
+                        </ul>
+                    </div>
+                    <button onclick="openOrderModal('الاشتراك في باقة الأعمال (999 ر.س/شهرياً)')" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-goldbrand-500 to-goldbrand-400 hover:opacity-95 text-navy-950 font-heading font-bold shadow-lg transition-all cursor-pointer">
+                        اشترك في باقة الأعمال
+                    </button>
+                </div>
+
+                <!-- الباقة المتكاملة -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-xl transition-all">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-heading text-2xl font-bold text-navy-900">الباقة المتكاملة</h3>
+                            <span class="px-3 py-1 rounded-full bg-tealbrand-500/10 text-tealbrand-700 text-xs font-bold">VIP شامل</span>
+                        </div>
+                        <p class="text-slate-500 text-sm mb-6">حل متكامل يجمع بين التعقيب الحكومي اللامحدود والدعم التقني والتسويقي.</p>
+                        <div class="mb-6 pb-6 border-b border-slate-100">
+                            <span class="font-heading text-4xl font-black text-navy-900">1,499</span>
+                            <span class="text-slate-500 font-bold mr-1">ر.س / شهرياً</span>
+                        </div>
+                        <ul class="space-y-3.5 text-sm text-slate-700 mb-8">
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-tealbrand-500"></i> معاملات حكومية وتجارية غير محدودة</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-tealbrand-500"></i> صيانة وإدارة الموقع أو المتجر الإلكتروني</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-tealbrand-500"></i> تقارير شهرية مفصلة عن حالة المنشأة</li>
+                            <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-tealbrand-500"></i> استشارات قانونية وإدارية وتقنية مستمرة</li>
+                        </ul>
+                    </div>
+                    <button onclick="openOrderModal('الاشتراك في الباقة المتكاملة (1,499 ر.س/شهرياً)')" class="w-full py-3.5 rounded-2xl bg-slate-100 hover:bg-navy-900 hover:text-white text-navy-900 font-heading font-bold transition-colors cursor-pointer">
+                        اختر الباقة المتكاملة
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. قسم الأسئلة الشائعة (FAQ Accordion) ==================== -->
+    <section id="faq" class="py-20 bg-white border-t border-slate-200/70">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="text-skybrand-600 font-bold text-sm bg-skybrand-500/10 px-4 py-1.5 rounded-full">إجابات واضحة</span>
+                <h2 class="font-heading text-3xl sm:text-4xl font-black text-navy-900 mt-4">الأسئلة الشائعة</h2>
+                <p class="text-slate-600 mt-3 text-lg">كل ما تود معرفته حول آلية العمل، الأمان، ومدة إنجاز المعاملات.</p>
+            </div>
+
+            <div id="faq-container" class="space-y-4">
+                <!-- سؤال 1 -->
+                <div class="faq-item border border-slate-200 rounded-2xl bg-slate-50/70 overflow-hidden">
+                    <button class="faq-trigger w-full px-6 py-5 text-right flex items-center justify-between gap-4 font-heading font-bold text-navy-900 text-lg hover:text-skybrand-600 transition-colors cursor-pointer">
+                        <span>كم يستغرق تنفيذ المعاملات الإلكترونية والحكومية؟</span>
+                        <i class="fa-solid fa-chevron-down text-skybrand-500 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-5 text-slate-600 leading-relaxed border-t border-slate-200/60 pt-3">
+                        معظم المعاملات الإلكترونية الفورية (مثل إصدار السجلات التجارية، خدمات أبشر، وتحديث البيانات) يتم إنجازها خلال 30 إلى 120 دقيقة من استلام الطلب، بينما المشاريع البرمجية وتطوير المتاجر تستغرق من 3 إلى 7 أيام عمل حسب حجم المشروع.
+                    </div>
+                </div>
+
+                <!-- سؤال 2 -->
+                <div class="faq-item border border-slate-200 rounded-2xl bg-slate-50/70 overflow-hidden">
+                    <button class="faq-trigger w-full px-6 py-5 text-right flex items-center justify-between gap-4 font-heading font-bold text-navy-900 text-lg hover:text-skybrand-600 transition-colors cursor-pointer">
+                        <span>هل بياناتي ومستنداتي في أمان تام عند طلب الخدمة؟</span>
+                        <i class="fa-solid fa-chevron-down text-skybrand-500 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-5 text-slate-600 leading-relaxed border-t border-slate-200/60 pt-3">
+                        نعم بالتأكيد. نلتزم بأعلى معايير الخصوصية وسرية المعلومات، ويتم التعامل مع كافة المستندات عبر قنوات مشفرة وموثوقة، كما لا نطلب أي أرقام سرية خاصة بل نعتمد على التفويض الرسمي أو رمز التحقق المؤقت عند الحاجة فقط.
+                    </div>
+                </div>
+
+                <!-- سؤال 3 -->
+                <div class="faq-item border border-slate-200 rounded-2xl bg-slate-50/70 overflow-hidden">
+                    <button class="faq-trigger w-full px-6 py-5 text-right flex items-center justify-between gap-4 font-heading font-bold text-navy-900 text-lg hover:text-skybrand-600 transition-colors cursor-pointer">
+                        <span>ما هي طرق الدفع المتاحة في منصة إنجاز؟</span>
+                        <i class="fa-solid fa-chevron-down text-skybrand-500 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-5 text-slate-600 leading-relaxed border-t border-slate-200/60 pt-3">
+                        نوفر جميع وسائل الدفع الإلكترونية الآمنة بما في ذلك مدى، فيزا، ماستركارد، Apple Pay، بالإضافة إلى التحويل البنكي المباشر لحساب المنشأة الرسمي مع إصدار فاتورة إلكترونية ضريبية لكل عملية.
+                    </div>
+                </div>
+
+                <!-- سؤال 4 -->
+                <div class="faq-item border border-slate-200 rounded-2xl bg-slate-50/70 overflow-hidden">
+                    <button class="faq-trigger w-full px-6 py-5 text-right flex items-center justify-between gap-4 font-heading font-bold text-navy-900 text-lg hover:text-skybrand-600 transition-colors cursor-pointer">
+                        <span>هل يمكنني طلب خدمة غير موجودة في القائمة؟</span>
+                        <i class="fa-solid fa-chevron-down text-skybrand-500 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-5 text-slate-600 leading-relaxed border-t border-slate-200/60 pt-3">
+                        بكل تأكيد! اضغط على زر "اطلب خدمة الآن" في أعلى الصفحة أو تواصل معنا عبر الواتساب واكتب تفاصيل المعاملة أو الخدمة الرقمية التي تحتاجها، وسيقوم فريقنا بدراستها وتقديم عرض السعر ومدة الإنجاز فوراً.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 7. قسم تواصل معنا (Contact Section) ==================== -->
+    <section id="contact" class="py-20 bg-slate-50 border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                <!-- معلومات التواصل -->
+                <div class="lg:col-span-5 space-y-6">
+                    <span class="text-skybrand-600 font-bold text-sm bg-skybrand-500/10 px-4 py-1.5 rounded-full">نحن هنا لخدمتك</span>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-black text-navy-900">تواصل معنا لأي استفسار أو طلب خاص</h2>
+                    <p class="text-slate-600 leading-relaxed">
+                        فريقنا من المستشارين والمختصين في الخدمات الإلكترونية والتطوير الرقمي جاهز للرد على استفساراتكم على مدار الساعة.
+                    </p>
+
+                    <div class="space-y-4 pt-2">
+                        <div class="flex items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="w-12 h-12 rounded-xl bg-skybrand-500/10 text-skybrand-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-phone-volume"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">الرقم الموحد / واتساب</p>
+                                <p class="font-heading font-bold text-navy-900 text-lg" dir="ltr">+966 552300605</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="w-12 h-12 rounded-xl bg-tealbrand-500/10 text-tealbrand-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">البريد الإلكتروني</p>
+                                <p class="font-heading font-bold text-navy-900 text-lg">raycn3ii@gmail.com</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="w-12 h-12 rounded-xl bg-goldbrand-500/10 text-goldbrand-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">المقر الرئيسي</p>
+                                <p class="font-heading font-bold text-navy-900 text-base">المملكة العربية السعودية - حائل</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- نموذج التواصل التفاعلي -->
+                <div class="lg:col-span-7">
+                    <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-lg">
+                        <h3 class="font-heading text-2xl font-bold text-navy-900 mb-6">أرسل رسالتك مباشرة</h3>
+                        
+                        <form id="contact-form" class="space-y-5" action="240014ee-e8b4-44dd-ae57-5f79658553b3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label for="contact-name" class="block text-sm font-bold text-slate-700 mb-2">الاسم الكامل *</label>
+                                    <input type="text" id="contact-name" required placeholder="أدخل اسمك الكريم" class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-skybrand-500 focus:ring-4 focus:ring-skybrand-500/15 outline-none transition-all">
+                                </div>
+                                <div>
+                                    <label for="contact-phone" class="block text-sm font-bold text-slate-700 mb-2">رقم الجوال (واتساب) *</label>
+                                    <input type="tel" id="contact-phone" required placeholder="0552300605" class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-skybrand-500 focus:ring-4 focus:ring-skybrand-500/15 outline-none transition-all">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="contact-subject" class="block text-sm font-bold text-slate-700 mb-2">موضوع الرسالة</label>
+                                <input type="text" id="contact-subject" placeholder="استفسار عن خدمة أو باقة شركات" class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-skybrand-500 focus:ring-4 focus:ring-skybrand-500/15 outline-none transition-all">
+                            </div>
+
+                            <div>
+                                <label for="contact-message" class="block text-sm font-bold text-slate-700 mb-2">تفاصيل الرسالة *</label>
+                                <textarea id="contact-message" rows="4" required placeholder="اكتب رسالتك أو استفسارك هنا..." class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-skybrand-500 focus:ring-4 focus:ring-skybrand-500/15 outline-none transition-all"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full py-4 rounded-2xl bg-navy-900 hover:bg-skybrand-600 text-white font-heading font-bold text-lg shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>إرسال الرسالة</span>
+                            </button>
+                        </form>
+
+                        <!-- رسالة تأكيد إرسال نموذج التواصل -->
+                        <div id="contact-success" class="hidden mt-6 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start gap-3">
+                            <i class="fa-solid fa-circle-check text-2xl text-emerald-600 mt-0.5"></i>
+                            <div>
+                                <h4 class="font-heading font-bold text-base">تم استلام رسالتك بنجاح!</h4>
+                                <p class="text-sm text-emerald-700 mt-1">شكراً لتواصلك مع منصة إنجاز، سيقوم فريق خدمة العملاء بالرد عليك في أقرب وقت.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 8. تذييل الصفحة (Footer) ==================== -->
+    <footer class="bg-navy-950 text-slate-300 pt-16 pb-8 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+                <!-- عن المنصة -->
+                <div class="space-y-4">
+                    <a href="#home" class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-skybrand-500 flex items-center justify-center text-white text-lg font-bold">
+                            <i class="fa-solid fa-bolt text-goldbrand-400"></i>
+                        </div>
+                        <span class="font-heading text-2xl font-black text-white">إنجاز<span class="text-goldbrand-400">.</span></span>
+                    </a>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        منصة رائدة في تقديم الخدمات الإلكترونية والتعقيب الحكومي والحلول الرقمية المتكاملة للأفراد والشركات بأعلى معايير الدقة والأمان.
+                    </p>
+                    <div class="flex items-center gap-3 pt-2">
+                        <a href="#contact" aria-label="تويتر" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-skybrand-500 text-white flex items-center justify-center transition-colors">
+                            <i class="fa-brands fa-x-twitter"></i>
+                        </a>
+                        <a href="#contact" aria-label="إنستغرام" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-skybrand-500 text-white flex items-center justify-center transition-colors">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/966552300605" target="_blank" rel="noopener noreferrer" aria-label="واتساب" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-emerald-500 text-white flex items-center justify-center transition-colors">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- روابط سريعة -->
+                <div>
+                    <h4 class="font-heading text-white font-bold text-lg mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#home" class="hover:text-skybrand-400 transition-colors">الرئيسية</a></li>
+                        <li><a href="#services" class="hover:text-skybrand-400 transition-colors">جميع الخدمات</a></li>
+                        <li><a href="#how-it-works" class="hover:text-skybrand-400 transition-colors">خطوات العمل</a></li>
+                        <li><a href="#pricing" class="hover:text-skybrand-400 transition-colors">باقات الشركات</a></li>
+                        <li><a href="#faq" class="hover:text-skybrand-400 transition-colors">الأسئلة الشائعة</a></li>
+                    </ul>
+                </div>
+
+                <!-- أبرز الخدمات -->
+                <div>
+                    <h4 class="font-heading text-white font-bold text-lg mb-4">أبرز الخدمات</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#services" class="hover:text-skybrand-400 transition-colors">إصدار السجلات التجارية</a></li>
+                        <li><a href="#services" class="hover:text-skybrand-400 transition-colors">خدمات قوى والتأمينات</a></li>
+                        <li><a href="#services" class="hover:text-skybrand-400 transition-colors">خدمات أبشر والجوازات</a></li>
+                        <li><a href="#services" class="hover:text-skybrand-400 transition-colors">تصميم المتاجر الإلكترونية</a></li>
+                        <li><a href="#services" class="hover:text-skybrand-400 transition-colors">تسجيل العلامات التجارية</a></li>
+                    </ul>
+                </div>
+
+                <!-- معلومات التواصل -->
+                <div>
+                    <h4 class="font-heading text-white font-bold text-lg mb-4">تواصل معنا</h4>
+                    <ul class="space-y-3 text-sm text-slate-400">
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-phone text-goldbrand-400"></i>
+                            <span dir="ltr">+966 552300605</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-envelope text-goldbrand-400"></i>
+                            <span>raycn3ii@gmail.com</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-clock text-goldbrand-400"></i>
+                            <span>متاحون لخدمتكم 24 ساعة / 7 أيام</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
+                <p>© 2026 منصة إنجاز للخدمات الإلكترونية. جميع الحقوق محفوظة.</p>
+                <div class="flex items-center gap-6">
+                    <a href="#faq" class="hover:text-white transition-colors">سياسة الخصوصية</a>
+                    <a href="#faq" class="hover:text-white transition-colors">الشروط والأحكام</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== نافذة طلب الخدمة المنبثقة (Order Modal) ==================== -->
+    <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative transform transition-all">
+            <button onclick="closeOrderModal()" aria-label="إغلاق النافذة" class="absolute top-5 left-5 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-skybrand-500/10 text-skybrand-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-file-signature"></i>
+                </div>
+                <div>
+                    <h3 class="font-heading text-xl font-black text-navy-900">تقديم طلب خدمة</h3>
+                    <p class="text-xs text-slate-500">أكمل البيانات وسيتواصل معك المختص فوراً</p>
+                </div>
+            </div>
+
+            <form id="modal-order-form" class="space-y-4">
+                <div>
+                    <label for="modal-service-name" class="block text-sm font-bold text-slate-700 mb-1.5">الخدمة المطلوبة</label>
+                    <input type="text" id="modal-service-name" required class="w-full px-4 py-3 rounded-xl bg-skybrand-50/70 border border-skybrand-200 font-bold text-navy-900 outline-none">
+                </div>
+
+                <div>
+                    <label for="modal-client-name" class="block text-sm font-bold text-slate-700 mb-1.5">الاسم الكامل *</label>
+                    <input type="text" id="modal-client-name" required placeholder="أدخل اسمك الكامل" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-skybrand-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="modal-client-phone" class="block text-sm font-bold text-slate-700 mb-1.5">رقم الجوال (واتساب) *</label>
+                    <input type="tel" id="modal-client-phone" required placeholder="0552300605" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-skybrand-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="modal-notes" class="block text-sm font-bold text-slate-700 mb-1.5">ملاحظات أو تفاصيل إضافية</label>
+                    <textarea id="modal-notes" rows="3" placeholder="اكتب أي تفاصيل تساعدنا في سرعة إنجاز طلبك..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-skybrand-500 outline-none"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-navy-900 to-skybrand-600 hover:opacity-95 text-white font-heading font-bold text-base shadow-lg transition-all cursor-pointer">
+                    تأكيد وإرسال الطلب
+                </button>
+            </form>
+
+            <!-- رسالة نجاح داخل النافذة المنبثقة -->
+            <div id="modal-success-box" class="hidden text-center py-6 space-y-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h4 class="font-heading text-2xl font-black text-navy-900">تم إرسال طلبك بنجاح!</h4>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                    رقم مرجع الطلب: <span id="order-ref-number" class="font-bold text-skybrand-600">#INJ-8492</span><br>
+                    سيتواصل معك فريقنا عبر الواتساب خلال دقائق لبدء التنفيذ.
+                </p>
+                <button onclick="closeOrderModal()" class="px-8 py-3 rounded-xl bg-navy-900 text-white font-bold text-sm cursor-pointer">
+                    إغلاق النافذة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== زر واتساب العائم السريع ==================== -->
+    <a href="https://wa.me/966552300605?text=مرحباً%20منصة%20إنجاز،%20أحتاج%20مساعدة%20في%20إنجاز%20خدمة%20إلكترونية" target="_blank" rel="noopener noreferrer" aria-label="تواصل معنا عبر واتساب" class="fixed bottom-6 left-6 z-40 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-2xl shadow-emerald-500/40 flex items-center justify-center text-3xl transition-transform hover:scale-110">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <!-- ==================== أكواد JavaScript التفاعلية ==================== -->
+    <script>
+        // 1. مصفوفة بيانات الخدمات الإلكترونية
+        const servicesData = [
+            {
+                id: 1,
+                category: 'business',
+                categoryLabel: 'خدمات الأعمال والشركات',
+                title: 'إصدار وتعديل السجلات التجارية',
+                desc: 'إصدار سجل تجاري جديد لمؤسسة أو شركة، صياغة عقود التأسيس، وتعديل الأنشطة التجارية إلكترونياً.',
+                price: '249 ر.س',
+                duration: 'خلال ساعتين',
+                icon: 'fa-building-columns',
+                colorClass: 'bg-goldbrand-500/10 text-goldbrand-600'
+            },
+            {
+                id: 2,
+                category: 'gov',
+                categoryLabel: 'الخدمات الحكومية',
+                title: 'خدمات منصة قوى والتأمينات الاجتماعية',
+                desc: 'فتح ملف منشأة، إصدار تأشيرات العمل، توثيق العقود الإلكترونية، وإدارة اشتراكات التأمينات.',
+                price: '149 ر.س',
+                duration: 'فوري - 3 ساعات',
+                icon: 'fa-briefcase',
+                colorClass: 'bg-tealbrand-500/10 text-tealbrand-600'
+            },
+            {
+                id: 3,
+                category: 'individuals',
+                categoryLabel: 'خدمات الأفراد',
+                title: 'خدمات أبشر والجوازات والمرور',
+                desc: 'إصدار وتجديد الإقامات، تأشيرات الخروج والعودة، تفويض القيادة، ونقل الملكية بكل سهولة.',
+                price: '99 ر.س',
+                duration: 'إنجاز فوري',
+                icon: 'fa-id-card',
+                colorClass: 'bg-skybrand-500/10 text-skybrand-600'
+            },
+            {
+                id: 4,
+                category: 'digital',
+                categoryLabel: 'التصميم والتطوير الرقمي',
+                title: 'تصميم وبرمجة المتاجر الإلكترونية',
+                desc: 'إنشاء متجر إلكتروني متكامل الهوية متجاوب مع الجوال ومربوط ببوابات الدفع الإلكتروني وشركات الشحن.',
+                price: '1,499 ر.س',
+                duration: '3 - 5 أيام عمل',
+                icon: 'fa-cart-shopping',
+                colorClass: 'bg-indigo-500/10 text-indigo-600'
+            },
+            {
+                id: 5,
+                category: 'business',
+                categoryLabel: 'خدمات الأعمال والشركات',
+                title: 'تسجيل العلامات التجارية وحمايتها',
+                desc: 'فحص العلامة التجارية وتقديم طلب تسجيلها رسمياً لدى الهيئة السعودية للملكية الفكرية ومتابعتها.',
+                price: '450 ر.س',
+                duration: 'خلال 24 ساعة',
+                icon: 'fa-trademark',
+                colorClass: 'bg-goldbrand-500/10 text-goldbrand-600'
+            },
+            {
+                id: 6,
+                category: 'gov',
+                categoryLabel: 'الخدمات الحكومية',
+                title: 'التسجيل في ضريبة القيمة المضافة والزكاة',
+                desc: 'تسجيل المنشآت في هيئة الزكاة والضريبة والجمارك، إصدار الشهادات الزكوية، وتقديم الإقرارات الضريبية.',
+                price: '199 ر.س',
+                duration: 'خلال 4 ساعات',
+                icon: 'fa-file-invoice-dollar',
+                colorClass: 'bg-tealbrand-500/10 text-tealbrand-600'
+            },
+            {
+                id: 7,
+                category: 'digital',
+                categoryLabel: 'التصميم والتطوير الرقمي',
+                title: 'تصميم المواقع التعريفية للشركات',
+                desc: 'تصميم موقع إلكتروني عصري يعكس احترافية شركتك ويعرض خدماتك وأعمالك مع تهيئة محركات البحث SEO.',
+                price: '1,199 ر.س',
+                duration: '3 أيام عمل',
+                icon: 'fa-laptop-code',
+                colorClass: 'bg-indigo-500/10 text-indigo-600'
+            },
+            {
+                id: 8,
+                category: 'individuals',
+                categoryLabel: 'خدمات الأفراد',
+                title: 'التسجيل في برامج الدعم وحساب المواطن',
+                desc: 'تحديث البيانات، رفع المرفقات والمستندات المطلوبة، وتقديم الاعتراضات ومتابعة الأهلية بدقة.',
+                price: '79 ر.س',
+                duration: 'خلال ساعة',
+                icon: 'fa-hand-holding-heart',
+                colorClass: 'bg-skybrand-500/10 text-skybrand-600'
+            },
+            {
+                id: 9,
+                category: 'business',
+                categoryLabel: 'خدمات الأعمال والشركات',
+                title: 'إصدار الرخص البلدية والدفاع المدني',
+                desc: 'إصدار وتجديد رخص المحلات التجارية عبر منصة بلدي واستيفاء متطلبات السلامة والدفاع المدني.',
+                price: '299 ر.س',
+                duration: 'خلال 24 ساعة',
+                icon: 'fa-store',
+                colorClass: 'bg-goldbrand-500/10 text-goldbrand-600'
+            }
+        ];
+
+        // متغيرات حالة الفلترة والبحث
+        let currentCategory = 'all';
+        let currentSearchQuery = '';
+
+        const servicesContainer = document.getElementById('services-container');
+        const noServicesMsg = document.getElementById('no-services-msg');
+        const searchInput = document.getElementById('service-search-input');
+        const categoryTabs = document.querySelectorAll('.cat-tab');
+
+        // 2. دالة عرض البطاقات بناءً على الفلترة والبحث
+        function renderServices() {
+            const filtered = servicesData.filter(service => {
+                const matchesCategory = currentCategory === 'all' || service.category === currentCategory;
+                const query = currentSearchQuery.trim().toLowerCase();
+                const matchesSearch = !query || 
+                    service.title.toLowerCase().includes(query) || 
+                    service.desc.toLowerCase().includes(query) ||
+                    service.categoryLabel.toLowerCase().includes(query);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                servicesContainer.innerHTML = '';
+                noServicesMsg.classList.remove('hidden');
+                return;
+            }
+
+            noServicesMsg.classList.add('hidden');
+            servicesContainer.innerHTML = filtered.map(service => `
+                <div class="bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-14 h-14 rounded-2xl ${service.colorClass} flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                                <i class="fa-solid ${service.icon}"></i>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">${service.categoryLabel}</span>
+                        </div>
+                        <h3 class="font-heading text-xl font-bold text-navy-900 mb-2.5 group-hover:text-skybrand-600 transition-colors">${service.title}</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-6">${service.desc}</p>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between text-xs text-slate-500 bg-slate-50 px-4 py-2.5 rounded-xl mb-4">
+                            <span class="flex items-center gap-1.5"><i class="fa-regular fa-clock text-skybrand-500"></i> مدة الإنجاز: <strong class="text-slate-700">${service.duration}</strong></span>
+                            <span class="flex items-center gap-1"><i class="fa-solid fa-tag text-goldbrand-500"></i> <strong class="text-navy-900 text-sm">${service.price}</strong></span>
+                        </div>
+                        <button onclick="openOrderModal('${service.title} (${service.price})')" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-skybrand-600 text-white font-heading font-bold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                            <span>اطلب الخدمة</span>
+                            <i class="fa-solid fa-arrow-left text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // مستمعات أحداث أزرار الفلترة
+        categoryTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                categoryTabs.forEach(t => {
+                    t.classList.remove('active', 'bg-navy-900', 'text-white', 'shadow-md');
+                    t.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+                });
+                tab.classList.add('active', 'bg-navy-900', 'text-white', 'shadow-md');
+                tab.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+
+                currentCategory = tab.getAttribute('data-category');
+                renderServices();
+            });
+        });
+
+        // مستمع البحث الفوري
+        searchInput.addEventListener('input', (e) => {
+            currentSearchQuery = e.target.value;
+            renderServices();
+        });
+
+        // 3. التحكم في القائمة الجانبية للجوال
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileDrawer = document.getElementById('mobile-drawer');
+        const mobileDrawerOverlay = document.getElementById('mobile-drawer-overlay');
+        const closeDrawerBtn = document.getElementById('close-drawer-btn');
+        const drawerLinks = document.querySelectorAll('.drawer-link');
+
+        function openMobileDrawer() {
+            mobileDrawerOverlay.classList.remove('hidden');
+            mobileDrawer.classList.remove('translate-x-full');
+        }
+
+        function closeMobileDrawer() {
+            mobileDrawer.classList.add('translate-x-full');
+            mobileDrawerOverlay.classList.add('hidden');
+        }
+
+        mobileMenuBtn.addEventListener('click', openMobileDrawer);
+        closeDrawerBtn.addEventListener('click', closeMobileDrawer);
+        mobileDrawerOverlay.addEventListener('click', closeMobileDrawer);
+        drawerLinks.forEach(link => link.addEventListener('click', closeMobileDrawer));
+
+        // 4. التحكم في النافذة المنبثقة لطلب الخدمة (Modal)
+        const orderModal = document.getElementById('order-modal');
+        const modalServiceInput = document.getElementById('modal-service-name');
+        const modalOrderForm = document.getElementById('modal-order-form');
+        const modalSuccessBox = document.getElementById('modal-success-box');
+        const orderRefNumber = document.getElementById('order-ref-number');
+
+        function openOrderModal(serviceName) {
+            modalServiceInput.value = serviceName;
+            modalOrderForm.classList.remove('hidden');
+            modalSuccessBox.classList.add('hidden');
+            orderModal.classList.remove('hidden');
+            orderModal.classList.add('flex');
+        }
+
+        function closeOrderModal() {
+            orderModal.classList.add('hidden');
+            orderModal.classList.remove('flex');
+        }
+
+        // إغلاق النافذة عند الضغط خارجها
+        orderModal.addEventListener('click', (e) => {
+            if (e.target === orderModal) closeOrderModal();
+        });
+
+        // معالجة إرسال طلب الخدمة داخل النافذة المنبثقة
+        modalOrderForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const randomRef = '#INJ-' + Math.floor(1000 + Math.random() * 9000);
+            orderRefNumber.textContent = randomRef;
+            modalOrderForm.classList.add('hidden');
+            modalSuccessBox.classList.remove('hidden');
+            modalOrderForm.reset();
+        });
+
+        // 5. تفاعل الأسئلة الشائعة (Accordion)
+        const faqTriggers = document.querySelectorAll('.faq-trigger');
+        faqTriggers.forEach(trigger => {
+            trigger.addEventListener('click', () => {
+                const content = trigger.nextElementSibling;
+                const icon = trigger.querySelector('i');
+                const isOpen = !content.classList.contains('hidden');
+
+                // إغلاق جميع العناصر الأخرى لتركيز القراءة
+                document.querySelectorAll('.faq-content').forEach(c => c.classList.add('hidden'));
+                document.querySelectorAll('.faq-trigger i').forEach(i => i.classList.remove('rotate-180'));
+
+                if (!isOpen) {
+                    content.classList.remove('hidden');
+                    icon.classList.add('rotate-180');
+                }
+            });
+        });
+
+        // 6. معالجة نموذج تواصل معنا
+        const contactForm = document.getElementById('contact-form');
+        const contactSuccess = document.getElementById('contact-success');
+
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            contactSuccess.classList.remove('hidden');
+            contactForm.reset();
+            setTimeout(() => {
+                contactSuccess.classList.add('hidden');
+            }, 6000);
+        });
+
+        // تشغيل عرض الخدمات عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', renderServices);
+    </script>
+</body>
+</html>
