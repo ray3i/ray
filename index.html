@@ -1013,7 +1013,12 @@
         contactForm.addEventListener('submit', (e) => {
             e.preventDefault();
             contactSuccess.classList.remove('hidden');
-            contactForm.reset();
+            fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    body: new FormData(e.target)
+}).then(() => {
+    reset();
+});
             setTimeout(() => {
                 contactSuccess.classList.add('hidden');
             }, 6000);
