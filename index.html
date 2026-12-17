@@ -99,6 +99,23 @@
         /* تبدأ حركة الرأس بعد اختفاء الترحيب */
         .hero-in { animation-delay:2.8s !important; }
         @media (prefers-reduced-motion: reduce) { .hero-in, .hero-shine { animation:none; } }
+        /* خلفية متحركة هادئة خلف نصوص الرأس */
+        .hero-orb { position:absolute; border-radius:50%; filter:blur(55px); pointer-events:none; will-change:transform; }
+        .orb-1 { width:340px; height:340px; top:-70px; right:-90px; background:rgba(174,141,90,.38); animation:orb-a 14s ease-in-out infinite alternate; }
+        .orb-2 { width:300px; height:300px; bottom:-90px; left:-70px; background:rgba(201,173,122,.26); animation:orb-b 17s ease-in-out infinite alternate; }
+        .orb-3 { width:220px; height:220px; top:38%; left:42%; background:rgba(150,119,63,.26); animation:orb-c 21s ease-in-out infinite alternate; }
+        .hero-pattern { animation:pattern-breathe 9s ease-in-out infinite alternate; transform-origin:50% 0; }
+        .hero-dot { position:absolute; bottom:-10px; width:5px; height:5px; border-radius:50%; background:#DCC9A3; box-shadow:0 0 10px 2px rgba(220,201,163,.6); opacity:0; pointer-events:none; animation:dot-rise linear infinite; }
+        @keyframes orb-a { to { transform:translate(-90px,70px) scale(1.2); } }
+        @keyframes orb-b { to { transform:translate(110px,-60px) scale(1.15); } }
+        @keyframes orb-c { to { transform:translate(-70px,-50px) scale(.8); } }
+        @keyframes pattern-breathe { from { transform:scale(1); opacity:.28; } to { transform:scale(1.1); opacity:.45; } }
+        @keyframes dot-rise { 0% { transform:translateY(0); opacity:0; } 15% { opacity:.85; } 85% { opacity:.5; } 100% { transform:translateY(-520px); opacity:0; } }
+        @media (max-width:640px) { .hero-orb { filter:blur(40px); } .orb-1 { width:240px; height:240px; } .orb-2 { width:220px; height:220px; } .orb-3 { width:160px; height:160px; } }
+        @media (prefers-reduced-motion: reduce) { .hero-orb, .hero-pattern, .hero-dot { animation:none; } }
+        /* بطاقات الإحصائيات */
+        .hero-stat { transition:transform .25s, border-color .25s; }
+        .hero-stat:hover { transform:translateY(-3px); border-color:rgba(201,173,122,.5); }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-skybrand-500 selection:text-white overflow-x-hidden">
@@ -190,6 +207,10 @@
 
     <!-- ==================== 2. قسم الواجهة الرئيسية (Hero Section) ==================== -->
     <section id="home" class="relative overflow-hidden text-white pt-36 pb-16 lg:pt-44 lg:pb-20">
+        <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+            <span class="hero-orb orb-1"></span><span class="hero-orb orb-2"></span><span class="hero-orb orb-3"></span>
+            <span class="hero-dot" style="left:8%;animation-duration:9s;animation-delay:0s"></span><span class="hero-dot" style="left:19%;animation-duration:12s;animation-delay:3s"></span><span class="hero-dot" style="left:31%;animation-duration:10s;animation-delay:6s"></span><span class="hero-dot" style="left:43%;animation-duration:13s;animation-delay:1.5s"></span><span class="hero-dot" style="left:55%;animation-duration:9.5s;animation-delay:4.5s"></span><span class="hero-dot" style="left:67%;animation-duration:12s;animation-delay:7s"></span><span class="hero-dot" style="left:78%;animation-duration:10s;animation-delay:2.5s"></span><span class="hero-dot" style="left:90%;animation-duration:11s;animation-delay:5.5s"></span>
+        </div>
         <div class="hero-pattern" aria-hidden="true"></div>
         <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center">
             <div class="hero-in inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-goldbrand-400/30 text-goldbrand-300 text-sm font-medium">
@@ -237,18 +258,21 @@
                     <i class="fa-solid fa-arrow-left text-goldbrand-400 text-sm group-hover:-translate-x-1 transition-transform"></i>
                 </button>
             </div>
-            <div class="hero-in grid grid-cols-3 divide-x divide-x-reverse divide-white/10 mt-10 border-y border-white/10" style="animation-delay:.5s">
-                <div  class="block px-2 py-4">
-                    <div id="visits-count" class="font-heading text-2xl sm:text-3xl font-black text-goldbrand-300">—</div>
-                    <div class="text-xs sm:text-sm text-slate-400 mt-1">عدد زيارات الموقع</div>
+            <div class="hero-in grid grid-cols-3 gap-2 sm:gap-4 mt-10 max-w-2xl mx-auto" style="animation-delay:.5s">
+                <div class="hero-stat flex flex-col items-center justify-center text-center gap-1 rounded-2xl bg-white/5 border border-white/10 px-1 py-4 sm:py-5">
+                    <i class="fa-solid fa-eye text-goldbrand-400 text-base sm:text-lg"></i>
+                    <div id="visits-count" class="font-heading text-xl sm:text-3xl font-black text-goldbrand-300 whitespace-nowrap leading-none mt-1">—</div>
+                    <div class="text-[11px] sm:text-sm text-slate-400 leading-tight">عدد زيارات الموقع</div>
                 </div>
-                <a href="#reviews" class="block px-2 py-4">
-                    <div id="hero-rating" class="font-heading text-2xl sm:text-3xl font-black text-goldbrand-300">—</div>
-                    <div class="text-xs sm:text-sm text-slate-400 mt-1">تقييم العملاء</div>
+                <a href="#reviews" class="hero-stat flex flex-col items-center justify-center text-center gap-1 rounded-2xl bg-white/5 border border-white/10 px-1 py-4 sm:py-5">
+                    <i class="fa-solid fa-star text-goldbrand-400 text-base sm:text-lg"></i>
+                    <div id="hero-rating" class="font-heading text-xl sm:text-3xl font-black text-goldbrand-300 whitespace-nowrap leading-none mt-1">—</div>
+                    <div class="text-[11px] sm:text-sm text-slate-400 leading-tight">تقييم العملاء</div>
                 </a>
-                <div  class="block px-2 py-4">
-                    <div class="font-heading text-2xl sm:text-3xl font-black text-goldbrand-300">24/7</div>
-                    <div class="text-xs sm:text-sm text-slate-400 mt-1">دعم فني متواصل</div>
+                <div class="hero-stat flex flex-col items-center justify-center text-center gap-1 rounded-2xl bg-white/5 border border-white/10 px-1 py-4 sm:py-5">
+                    <i class="fa-solid fa-headset text-goldbrand-400 text-base sm:text-lg"></i>
+                    <div class="font-heading text-xl sm:text-3xl font-black text-goldbrand-300 whitespace-nowrap leading-none mt-1">دائماً</div>
+                    <div class="text-[11px] sm:text-sm text-slate-400 leading-tight">دعم فني متواصل</div>
                 </div>
             </div>
         </div>
