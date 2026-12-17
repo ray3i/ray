@@ -1640,20 +1640,25 @@
             toast.id = 'welcome-back-toast';
             toast.setAttribute('role', 'status');
             toast.setAttribute('aria-live', 'polite');
-            toast.style.cssText = 'position:fixed;z-index:120;top:18px;left:50%;transform:translateX(-50%);width:min(92vw,430px);padding:16px 20px;border-radius:18px;background:#10243a;color:#fff;box-shadow:0 12px 35px rgba(0,0,0,.25);text-align:center;font-family:Cairo,sans-serif;';
+            toast.className = 'welcome-back-toast';
+            const mark = document.createElement('span');
+            mark.className = 'welcome-back-mark';
+            mark.textContent = '✓';
+            const copy = document.createElement('div');
+            copy.className = 'welcome-back-copy';
             const heading = document.createElement('div');
-            heading.textContent = 'أهلاً بعودتك! 👋';
-            heading.style.cssText = 'font-size:18px;font-weight:900;color:#DCC9A3;margin-bottom:4px;';
+            heading.className = 'welcome-back-heading';
+            heading.textContent = 'أهلاً بعودتك';
             const message = document.createElement('div');
+            message.className = 'welcome-back-message';
             message.textContent = `سعداء بعودتك يا ${name}`;
-            message.style.cssText = 'font-size:14px;';
-            toast.append(heading, message);
+            copy.append(heading, message);
+            toast.append(mark, copy);
             document.body.append(toast);
             playMobileWelcomeSound();
             setTimeout(() => {
                 toast.style.transition = 'opacity .35s, transform .35s';
                 toast.style.opacity = '0';
-                toast.style.transform = 'translate(-50%,-12px)';
                 setTimeout(() => toast.remove(), 400);
             }, 5000);
         }
@@ -2067,6 +2072,36 @@
             });
         })();
     </script>
+
+    <style>
+        /* رسالة الترحيب بتصميم متناسق مع هوية رأي */
+        .welcome-back-toast {
+            position:fixed; z-index:89; left:50%; bottom:calc(28px + env(safe-area-inset-bottom));
+            transform:translateX(-50%); width:min(92vw,390px); box-sizing:border-box;
+            display:flex; align-items:center; gap:12px; padding:13px 17px;
+            border:1px solid #D3BF98; border-radius:16px;
+            background:#FAF7F1; color:#1F1D1A;
+            box-shadow:0 8px 26px rgba(11,11,11,.18);
+            text-align:right; font-family:'Tajawal',sans-serif;
+        }
+        .welcome-back-mark {
+            flex:0 0 38px; width:38px; height:38px; display:flex; align-items:center; justify-content:center;
+            border-radius:12px; background:#E6DAC3; color:#665234; font-size:20px; font-weight:900;
+        }
+        .welcome-back-copy { min-width:0; }
+        .welcome-back-heading { color:#806742; font-family:'Cairo',sans-serif; font-size:16px; font-weight:900; line-height:1.4; }
+        .welcome-back-message { color:#514B40; font-size:13px; margin-top:2px; line-height:1.5; overflow-wrap:anywhere; }
+        @media (max-width:640px) {
+            .welcome-back-toast {
+                left:14px; right:14px; bottom:calc(82px + env(safe-area-inset-bottom));
+                width:auto; max-width:none; transform:none; padding:11px 14px; gap:10px;
+                border-radius:14px; box-shadow:0 5px 18px rgba(11,11,11,.16);
+            }
+            .welcome-back-mark { flex-basis:34px; width:34px; height:34px; border-radius:10px; font-size:18px; }
+            .welcome-back-heading { font-size:15px; }
+            .welcome-back-message { font-size:12px; }
+        }
+    </style>
     <!-- ==================== إشعار العميل عند قبول طلبه (تم إنجاز معاملتك) ==================== -->
     <style>
         .account-icon, .auth-button { position:relative; }
