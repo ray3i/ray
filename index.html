@@ -45,6 +45,7 @@
             document.documentElement.classList.toggle('dark', dark);
         })();
     </script>
+    <script>window.__rayRecovery = /type=recovery/.test(location.hash);</script>
     <style>
         html.dark { color-scheme: dark; }
         html.dark body { background:#12110F; color:#E7E2D8; }
@@ -836,15 +837,50 @@
         <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
             <button type="button" id="auth-close" aria-label="إغلاق النافذة" class="absolute top-5 left-5 w-9 h-9 rounded-xl bg-slate-100 text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
             <h3 id="auth-title" class="font-heading text-xl font-black text-navy-900 mb-1">إنشاء حساب جديد</h3>
-            <p class="text-sm text-slate-500 mb-5">يلزم وجود حساب لإرسال طلب خدمة أو تقييم.</p>
-            <form id="auth-form" class="space-y-4">
+            <p class="text-sm text-slate-500 mb-4">يلزم وجود حساب لإرسال طلب خدمة أو تقييم.</p>
+            <div class="grid grid-cols-2 gap-2 mb-5 p-1 rounded-2xl bg-slate-100" role="tablist">
+                <button type="button" id="auth-tab-phone" role="tab" class="py-2.5 rounded-xl text-sm font-bold cursor-pointer"><i class="fa-solid fa-mobile-screen ml-1"></i> رقم الجوال</button>
+                <button type="button" id="auth-tab-email" role="tab" class="py-2.5 rounded-xl text-sm font-bold cursor-pointer"><i class="fa-solid fa-envelope ml-1"></i> البريد الإلكتروني</button>
+            </div>
+            <p id="auth-info" class="hidden mb-4 text-sm font-bold text-emerald-700"></p>
+            <form id="auth-form" class="space-y-4 hidden">
                 <input id="auth-name" type="text" autocomplete="name" maxlength="60" required placeholder="الاسم الكامل" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
                 <input id="auth-email" type="email" autocomplete="email" required placeholder="البريد الإلكتروني" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
                 <input id="auth-password" type="password" autocomplete="new-password" minlength="8" required placeholder="كلمة المرور (8 خانات على الأقل)" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
+                <button type="button" id="auth-forgot" class="hidden text-sm font-bold text-skybrand-500 cursor-pointer">نسيت كلمة المرور؟</button>
                 <p id="auth-error" class="hidden text-sm font-bold text-amber-700"></p>
                 <button type="submit" id="auth-submit" class="w-full py-3.5 rounded-2xl bg-skybrand-500 hover:bg-skybrand-600 text-white font-heading font-bold cursor-pointer">إنشاء الحساب</button>
             </form>
+            <form id="phone-form" class="space-y-4" novalidate>
+                <input id="phone-name" type="text" autocomplete="name" maxlength="60" placeholder="الاسم الكامل" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
+                <input id="phone-number" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="05XXXXXXXX" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500 text-left">
+                <div id="phone-code-wrap" class="hidden space-y-2">
+                    <input id="phone-code" type="text" inputmode="numeric" dir="ltr" autocomplete="one-time-code" maxlength="8" placeholder="كود التحقق" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500 text-center tracking-[.4em] font-bold">
+                    <div class="flex items-center justify-between text-xs">
+                        <button type="button" id="phone-change" class="font-bold text-skybrand-500 cursor-pointer">تغيير الرقم</button>
+                        <button type="button" id="phone-resend" class="font-bold text-skybrand-500 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled>إعادة إرسال الكود</button>
+                    </div>
+                </div>
+                <p id="phone-hint" class="text-xs text-slate-500">سيصلك كود تحقق برسالة نصية على جوالك، بدون كلمة مرور.</p>
+                <p id="phone-error" class="hidden text-sm font-bold text-amber-700"></p>
+                <button type="submit" id="phone-submit" class="w-full py-3.5 rounded-2xl bg-skybrand-500 hover:bg-skybrand-600 text-white font-heading font-bold cursor-pointer">إرسال كود التحقق</button>
+            </form>
             <button type="button" id="auth-switch" class="w-full mt-4 text-sm font-bold text-skybrand-500 cursor-pointer">لديك حساب؟ سجّل الدخول</button>
+        </div>
+    </div>
+
+
+    <!-- ==================== نافذة تعيين كلمة مرور جديدة ==================== -->
+    <div id="recovery-modal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200">
+            <h3 class="font-heading text-xl font-black text-navy-900 mb-1">كلمة مرور جديدة</h3>
+            <p class="text-sm text-slate-500 mb-5">اكتب كلمة المرور الجديدة لحسابك.</p>
+            <form id="recovery-form" class="space-y-4">
+                <input id="recovery-password" type="password" autocomplete="new-password" minlength="8" required placeholder="كلمة المرور الجديدة (8 خانات على الأقل)" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
+                <input id="recovery-password2" type="password" autocomplete="new-password" minlength="8" required placeholder="أعد كتابة كلمة المرور" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
+                <p id="recovery-msg" class="hidden text-sm font-bold"></p>
+                <button type="submit" id="recovery-submit" class="w-full py-3.5 rounded-2xl bg-skybrand-500 hover:bg-skybrand-600 text-white font-heading font-bold cursor-pointer">حفظ كلمة المرور</button>
+            </form>
         </div>
     </div>
 
@@ -1486,7 +1522,7 @@
                     name: data.get('الاسم'), phone: data.get('الجوال'), notes: data.get('الملاحظات'), file_path: filePath
                 });
                 if (saved.error) console.error('لم يحفظ الطلب في قاعدة البيانات:', saved.error);
-                extra['بريد الحساب'] = currentUser.email;
+                if (currentUser.email) extra['بريد الحساب'] = currentUser.email; else if (currentUser.phone) extra['جوال الحساب'] = '+' + String(currentUser.phone).replace(/^\+/, '');
             } else {
                 // بدون Supabase لا يمكن إرسال الملفات (ميزة مدفوعة في Web3Forms)
                 fileFailed = !!file;
@@ -1726,7 +1762,7 @@
         async function openProfile() {
             closeMobileDrawer();
             document.getElementById('profile-name').textContent = userName() || 'عميل';
-            document.getElementById('profile-email').textContent = currentUser.email;
+            document.getElementById('profile-email').textContent = currentUser.email || (currentUser.phone ? '+' + String(currentUser.phone).replace(/^\+/, '') : '');
             document.getElementById('profile-since').textContent = currentUser.created_at ? `عضو منذ ${formatDate(currentUser.created_at)}` : '';
             requestsList.replaceChildren();
             requestsState.textContent = 'جاري تحميل الطلبات...';
@@ -1863,6 +1899,331 @@
         // تشغيل عرض الخدمات عند تحميل الصفحة
         document.addEventListener('DOMContentLoaded', renderServices);
     </script>
+    <!-- ==================== تسجيل برقم الجوال (كود SMS) + استعادة كلمة المرور ==================== -->
+    <style>
+        html.dark #auth-modal .text-slate-500, html.dark #recovery-modal .text-slate-500 { color:#A39C90; }
+        html.dark #recovery-modal .bg-white { background-color:#1F1D1A; }
+    </style>
+    <script>
+        (function () {
+            if (typeof sb === 'undefined' || !sb) return;
+            const $ = id => document.getElementById(id);
+            const emailForm = $('auth-form'), phoneForm = $('phone-form');
+            const tabPhone = $('auth-tab-phone'), tabEmail = $('auth-tab-email');
+            const info = $('auth-info'), forgot = $('auth-forgot');
+            const phoneError = $('phone-error'), codeWrap = $('phone-code-wrap');
+            const submitBtn = $('phone-submit'), resendBtn = $('phone-resend');
+            let method = 'phone', codeStage = false, cooldownTimer = null;
+
+            const toLatin = v => v.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+            function normalizePhone(raw) {
+                let v = toLatin(raw).replace(/[\s\-()]/g, '');
+                if (v.startsWith('00')) v = '+' + v.slice(2);
+                if (!v.startsWith('+')) {
+                    if (/^05\d{8}$/.test(v)) v = '+966' + v.slice(1);
+                    else if (/^5\d{8}$/.test(v)) v = '+966' + v;
+                    else if (/^9665\d{8}$/.test(v)) v = '+' + v;
+                    else return null;
+                }
+                return /^\+\d{10,15}$/.test(v) ? v : null;
+            }
+            const showErr = msg => { phoneError.textContent = msg; phoneError.classList.remove('hidden'); };
+            const clearErr = () => phoneError.classList.add('hidden');
+            function friendly(err) {
+                const m = (err?.message || '').toLowerCase();
+                console.error(err);
+                if (err?.status === 429 || /rate|too many|security purposes/.test(m)) return 'انتظر قليلاً قبل طلب كود جديد، ثم حاول مرة أخرى.';
+                if (/signups not allowed|user not found/.test(m)) return 'لا يوجد حساب بهذا الرقم، أنشئ حساباً جديداً أولاً.';
+                if (/provider|sms|twilio|unsupported phone|phone.*(disabled|not enabled)/.test(m)) return 'خدمة الرسائل النصية غير مفعلة بعد في إعدادات المشروع (Supabase).';
+                if (/invalid.*phone|phone.*invalid/.test(m)) return 'رقم الجوال غير صحيح.';
+                return 'تعذر إرسال الكود، تأكد من الرقم وحاول مرة أخرى.';
+            }
+
+            // ---- التبديل بين الجوال والبريد ----
+            function paintTabs() {
+                [[tabPhone, 'phone'], [tabEmail, 'email']].forEach(([b, m]) => {
+                    const on = method === m;
+                    b.className = 'py-2.5 rounded-xl text-sm font-bold cursor-pointer ' + (on ? 'bg-white text-navy-900 shadow' : 'text-slate-500');
+                    b.setAttribute('aria-selected', on);
+                });
+            }
+            function updateMode() {
+                $('phone-name').classList.toggle('hidden', !signupMode || codeStage);
+                forgot.classList.toggle('hidden', signupMode);
+            }
+            function setMethod(m) {
+                method = m;
+                emailForm.classList.toggle('hidden', m !== 'email');
+                phoneForm.classList.toggle('hidden', m !== 'phone');
+                info.classList.add('hidden');
+                paintTabs(); updateMode();
+            }
+            tabPhone.addEventListener('click', () => setMethod('phone'));
+            tabEmail.addEventListener('click', () => setMethod('email'));
+
+            // ---- مراحل الجوال ----
+            function resetPhone() {
+                codeStage = false;
+                clearInterval(cooldownTimer);
+                codeWrap.classList.add('hidden');
+                $('phone-code').value = '';
+                $('phone-number').readOnly = false;
+                $('phone-hint').textContent = 'سيصلك كود تحقق برسالة نصية على جوالك، بدون كلمة مرور.';
+                submitBtn.textContent = 'إرسال كود التحقق';
+                submitBtn.disabled = false;
+                clearErr(); updateMode();
+            }
+            function startCooldown(sec) {
+                clearInterval(cooldownTimer);
+                resendBtn.disabled = true;
+                const tick = () => {
+                    if (sec <= 0) { clearInterval(cooldownTimer); resendBtn.disabled = false; resendBtn.textContent = 'إعادة إرسال الكود'; return; }
+                    resendBtn.textContent = `إعادة إرسال الكود (${sec--})`;
+                };
+                tick(); cooldownTimer = setInterval(tick, 1000);
+            }
+            async function sendCode() {
+                clearErr();
+                const phone = normalizePhone($('phone-number').value);
+                if (!phone) return showErr('رقم الجوال غير صحيح، مثال: 05XXXXXXXX');
+                const name = $('phone-name').value.trim();
+                if (signupMode && !name) return showErr('اكتب اسمك الكامل.');
+                submitBtn.disabled = true;
+                const options = { shouldCreateUser: signupMode };
+                if (signupMode) options.data = { name };
+                const { error } = await sb.auth.signInWithOtp({ phone, options });
+                submitBtn.disabled = false;
+                if (error) return showErr(friendly(error));
+                codeStage = true;
+                codeWrap.classList.remove('hidden');
+                $('phone-number').readOnly = true;
+                $('phone-hint').textContent = 'أرسلنا كود التحقق إلى ' + phone;
+                submitBtn.textContent = 'تأكيد ودخول';
+                updateMode(); startCooldown(60);
+                $('phone-code').focus();
+            }
+            async function verifyCode() {
+                clearErr();
+                const phone = normalizePhone($('phone-number').value);
+                const token = toLatin($('phone-code').value).replace(/\D/g, '');
+                if (token.length < 4) return showErr('اكتب كود التحقق الذي وصلك.');
+                submitBtn.disabled = true;
+                const { data, error } = await sb.auth.verifyOtp({ phone, token, type: 'sms' });
+                submitBtn.disabled = false;
+                if (error || !data?.session) { if (error) console.error(error); return showErr('الكود غير صحيح أو انتهت صلاحيته.'); }
+                currentUser = data.session.user;
+                phoneForm.reset(); resetPhone();
+                closeAuthModal(); paintAuthButtons();
+                const next = afterLogin; afterLogin = null;
+                if (next) next();
+            }
+            phoneForm.addEventListener('submit', e => { e.preventDefault(); codeStage ? verifyCode() : sendCode(); });
+            resendBtn.addEventListener('click', sendCode);
+            $('phone-change').addEventListener('click', resetPhone);
+
+            // ---- نسيت كلمة المرور (بالبريد) ----
+            forgot.addEventListener('click', async () => {
+                authError.classList.add('hidden'); info.classList.add('hidden');
+                const email = $('auth-email').value.trim();
+                if (!/^\S+@\S+\.\S+$/.test(email)) {
+                    authError.textContent = 'اكتب بريدك الإلكتروني في الخانة أعلاه أولاً.';
+                    authError.classList.remove('hidden'); $('auth-email').focus(); return;
+                }
+                forgot.disabled = true;
+                const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] });
+                forgot.disabled = false;
+                if (error) {
+                    console.error(error);
+                    authError.textContent = error.status === 429 ? 'انتظر قليلاً ثم حاول مرة أخرى.' : 'تعذر إرسال رابط الاستعادة، حاول لاحقاً.';
+                    authError.classList.remove('hidden'); return;
+                }
+                info.textContent = 'إذا كان البريد مسجلاً لدينا فقد أرسلنا إليه رابط استعادة كلمة المرور.';
+                info.classList.remove('hidden');
+            });
+
+            // ---- تعيين كلمة مرور جديدة بعد فتح الرابط ----
+            const recoveryModal = $('recovery-modal'), recoveryMsg = $('recovery-msg');
+            const say = (text, ok) => { recoveryMsg.textContent = text; recoveryMsg.className = 'text-sm font-bold ' + (ok ? 'text-emerald-700' : 'text-amber-700'); };
+            function showRecovery() {
+                if (recoveryModal.classList.contains('flex')) return;
+                closeAuthModal(); recoveryMsg.className = 'hidden';
+                recoveryModal.classList.replace('hidden', 'flex');
+            }
+            sb.auth.onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') showRecovery(); });
+            if (window.__rayRecovery) setTimeout(showRecovery, 600);
+            $('recovery-form').addEventListener('submit', async e => {
+                e.preventDefault();
+                const p1 = $('recovery-password').value, p2 = $('recovery-password2').value;
+                if (p1 !== p2) return say('كلمتا المرور غير متطابقتين.', false);
+                const btn = $('recovery-submit'); btn.disabled = true;
+                const { error } = await sb.auth.updateUser({ password: p1 });
+                btn.disabled = false;
+                if (error) {
+                    console.error(error);
+                    return say(/session|jwt/i.test(error.message) ? 'انتهت صلاحية الرابط، اطلب رابطاً جديداً.' : 'تعذر حفظ كلمة المرور، جرّب كلمة مختلفة.', false);
+                }
+                say('تم تغيير كلمة المرور بنجاح ✅', true);
+                try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+                setTimeout(() => { recoveryModal.classList.replace('flex', 'hidden'); $('recovery-form').reset(); }, 1500);
+            });
+
+            // ---- ربطها بدوال النافذة الحالية ----
+            const origSetAuthMode = window.setAuthMode;
+            window.setAuthMode = function () { origSetAuthMode.apply(this, arguments); info.classList.add('hidden'); resetPhone(); };
+            const origOpenAuth = window.openAuthModal;
+            window.openAuthModal = function () { origOpenAuth.apply(this, arguments); info.classList.add('hidden'); resetPhone(); };
+            setMethod('phone');
+        })();
+    </script>
+    <!-- ==================== إشعار العميل عند قبول طلبه (تم إنجاز معاملتك) ==================== -->
+    <style>
+        .account-icon, .auth-button { position:relative; }
+        .account-icon[data-unread]::after, .auth-button[data-unread]::after {
+            content:attr(data-unread); position:absolute; top:-7px; left:-7px; min-width:18px; height:18px; padding:0 5px; border-radius:999px;
+            background:#dc2626; color:#fff; font:700 11px/18px Tajawal,sans-serif; text-align:center; box-shadow:0 0 0 2px #141414; animation:notif-pop .5s ease; }
+        #notif-toasts { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:95; display:flex; flex-direction:column; gap:10px; width:min(92vw,420px); pointer-events:none; }
+        .notif-toast { pointer-events:auto; display:flex; align-items:flex-start; gap:12px; padding:14px 16px; border-radius:18px; cursor:pointer;
+            background:rgba(20,20,20,.96); border:1px solid #AE8D5A; color:#FAF7F1; box-shadow:0 12px 40px rgba(0,0,0,.45); backdrop-filter:blur(8px); animation:notif-in .45s cubic-bezier(.2,.9,.3,1.2); }
+        .notif-toast.out { opacity:0; transform:translateY(-14px); transition:.35s; }
+        .notif-toast .ico { flex:none; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(16,185,129,.18); color:#34d399; font-size:18px; }
+        .notif-toast .t { font-family:'Cairo',sans-serif; font-weight:800; font-size:15px; color:#DCC9A3; }
+        .notif-toast .b { font-size:13px; margin-top:2px; color:#E7E2D8; line-height:1.6; }
+        .notif-toast .x { flex:none; background:none; border:0; color:#A39C90; font-size:16px; cursor:pointer; padding:2px 4px; }
+        @keyframes notif-in { from { opacity:0; transform:translateY(-24px) scale(.95); } }
+        @keyframes notif-pop { 0% { transform:scale(0); } 70% { transform:scale(1.25); } }
+        @media (prefers-reduced-motion: reduce) { .notif-toast, [data-unread]::after { animation:none; } }
+    </style>
+    <div id="notif-toasts" role="status" aria-live="polite"></div>
+    <script>
+        (function () {
+            if (typeof sb === 'undefined' || !sb) return;
+
+            const store = {
+                key: id => 'ray-notifs-' + id,
+                load(id) { try { return JSON.parse(localStorage.getItem(this.key(id))); } catch (e) { return null; } },
+                save(id, v) { try { localStorage.setItem(this.key(id), JSON.stringify(v)); } catch (e) {} }
+            };
+            const toasts = document.getElementById('notif-toasts');
+            let busy = false, channel = null, channelUser = null;
+
+            // ---- شارة العدد على أيقونة الحساب ----
+            function paintBadge() {
+                const st = currentUser ? store.load(currentUser.id) : null;
+                const unread = st ? st.items.filter(i => !i.read).length : 0;
+                document.querySelectorAll('.account-icon, .auth-button').forEach(b => {
+                    if (unread) b.dataset.unread = unread > 9 ? '9+' : unread; else delete b.dataset.unread;
+                });
+            }
+
+            // ---- التنبيه المنبثق ----
+            function toast(title, body) {
+                const el = document.createElement('div');
+                el.className = 'notif-toast';
+                el.innerHTML = '<span class="ico"><i class="fa-solid fa-circle-check"></i></span><div style="flex:1;min-width:0"><div class="t"></div><div class="b"></div></div><button type="button" class="x" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>';
+                el.querySelector('.t').textContent = title;
+                el.querySelector('.b').textContent = body;
+                const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 350); };
+                el.querySelector('.x').addEventListener('click', e => { e.stopPropagation(); close(); });
+                el.addEventListener('click', () => { close(); if (currentUser) openProfile(); });
+                toasts.append(el);
+                setTimeout(close, 9000);
+            }
+
+            // ---- قائمة الإشعارات داخل الملف الشخصي ----
+            const box = document.createElement('div');
+            box.id = 'notif-box';
+            box.className = 'hidden mt-6';
+            box.innerHTML = '<div class="flex items-center justify-between mb-3"><h4 class="font-heading font-bold text-navy-900"><i class="fa-solid fa-bell text-goldbrand-500 ml-1"></i> الإشعارات</h4><button type="button" id="notif-clear" class="text-xs font-bold text-skybrand-500 cursor-pointer">مسح الكل</button></div><div id="notif-list" class="space-y-2"></div>';
+            requestsState.previousElementSibling.before(box);
+            const list = box.querySelector('#notif-list');
+
+            function renderBox() {
+                const st = currentUser ? store.load(currentUser.id) : null;
+                const items = st ? st.items : [];
+                box.classList.toggle('hidden', !items.length);
+                list.replaceChildren(...items.map(i => {
+                    const c = document.createElement('div');
+                    c.className = 'rounded-2xl border border-skybrand-200 bg-skybrand-50/70 p-3 text-sm';
+                    const h = document.createElement('p');
+                    h.className = 'font-bold text-navy-900';
+                    h.textContent = '✅ تم إنجاز معاملتك' + (i.read ? '' : '  • جديد');
+                    const p = document.createElement('p');
+                    p.className = 'text-slate-600 mt-1';
+                    p.textContent = `تم قبول طلبك رقم ${i.ref}` + (i.service ? ` (${i.service})` : '');
+                    const t = document.createElement('p');
+                    t.className = 'text-xs text-slate-500 mt-1';
+                    t.textContent = formatDate(i.at);
+                    c.append(h, p, t);
+                    return c;
+                }));
+            }
+            box.querySelector('#notif-clear').addEventListener('click', () => {
+                if (!currentUser) return;
+                const st = store.load(currentUser.id);
+                if (st) { st.items = []; store.save(currentUser.id, st); }
+                renderBox(); paintBadge();
+            });
+
+            // عند فتح الملف الشخصي: اعرض الإشعارات ثم اعتبرها مقروءة
+            const originalOpenProfile = window.openProfile;
+            window.openProfile = function () {
+                const result = originalOpenProfile.apply(this, arguments);
+                renderBox();
+                const st = currentUser ? store.load(currentUser.id) : null;
+                if (st && st.items.some(i => !i.read)) {
+                    st.items.forEach(i => i.read = true);
+                    store.save(currentUser.id, st);
+                    paintBadge();
+                }
+                sync();
+                return result;
+            };
+
+            // ---- فحص الطلبات المقبولة ----
+            async function sync() {
+                if (!currentUser || busy) { paintBadge(); return; }
+                busy = true;
+                const uid = currentUser.id;
+                try {
+                    const { data, error } = await sb.from('requests')
+                        .select('ref, service, service_type, status')
+                        .eq('user_id', uid).eq('status', 'accepted');
+                    if (error || currentUser?.id !== uid) return;
+                    const st = store.load(uid) || { known: [], items: [] };
+                    const fresh = data.filter(r => !st.known.includes(r.ref));
+                    if (!fresh.length) { paintBadge(); return; }
+                    const open = profileModal.classList.contains('flex');
+                    fresh.forEach(r => {
+                        st.known.push(r.ref);
+                        st.items.unshift({ ref: r.ref, service: r.service_type ? `${r.service} - ${r.service_type}` : r.service, at: Date.now(), read: open });
+                    });
+                    st.items = st.items.slice(0, 30);
+                    store.save(uid, st);
+                    if (fresh.length === 1) toast('تم إنجاز معاملتك ✅', `تم قبول طلبك رقم ${fresh[0].ref}`);
+                    else toast('تم إنجاز معاملاتك ✅', `تم قبول ${fresh.length} من طلباتك`);
+                    paintBadge();
+                    if (open) { renderBox(); openProfile(); }
+                } finally { busy = false; }
+            }
+
+            // ---- تحديث لحظي عبر Supabase Realtime + فحص دوري احتياطي ----
+            function listen() {
+                const uid = currentUser?.id || null;
+                if (uid === channelUser) return;
+                if (channel) { sb.removeChannel(channel); channel = null; }
+                channelUser = uid;
+                if (!uid) return;
+                channel = sb.channel('requests-' + uid)
+                    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'requests', filter: 'user_id=eq.' + uid }, () => sync())
+                    .subscribe();
+            }
+            function tick() { listen(); paintBadge(); if (!document.hidden) sync(); }
+            sb.auth.onAuthStateChange(() => setTimeout(tick, 400));
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+            setInterval(tick, 20000);
+            setTimeout(tick, 1500);
+        })();
+    </script>
     <!-- الوقت والتاريخ (توقيت السعودية) -->
     <script>
         (function () {
@@ -1908,6 +2269,60 @@
                 card.querySelector('button').onclick();
             }, 420);
         }, true);
+    </script>
+    <!-- ==================== موسيقى الترحيب + اهتزاز عند الضغط على الخدمة ==================== -->
+    <script>
+        (function () {
+            // ---- موسيقى هادئة مولّدة بالكود (بدون ملفات صوت) ----
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) {
+                let ctx = null, played = false;
+                try { ctx = new AC(); } catch (e) {}
+                const play = () => {
+                    if (!ctx || played) return;
+                    played = true;
+                    const t0 = ctx.currentTime + 0.05;
+                    const master = ctx.createGain();
+                    master.gain.setValueAtTime(0.0001, t0);
+                    master.gain.exponentialRampToValueAtTime(0.09, t0 + 0.4);
+                    master.gain.setValueAtTime(0.09, t0 + 2.8);
+                    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.5);
+                    master.connect(ctx.destination);
+                    // نغمات صاعدة ناعمة (سلّم خماسي) ثم وتر ختامي
+                    const notes = [[523.25, 0.2], [659.25, 0.6], [783.99, 1.0], [880.0, 1.4], [1046.5, 1.8], [659.25, 2.2], [783.99, 2.2], [1046.5, 2.2]];
+                    notes.forEach(([freq, at]) => {
+                        [[freq, 'triangle', 0.5], [freq * 2, 'sine', 0.12]].forEach(([f, type, vol]) => {
+                            const o = ctx.createOscillator(), g = ctx.createGain();
+                            o.type = type; o.frequency.value = f;
+                            g.gain.setValueAtTime(0.0001, t0 + at);
+                            g.gain.exponentialRampToValueAtTime(vol, t0 + at + 0.04);
+                            g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 1.3);
+                            o.connect(g); g.connect(master);
+                            o.start(t0 + at); o.stop(t0 + at + 1.4);
+                        });
+                    });
+                };
+                // المتصفحات تمنع الصوت التلقائي أحياناً: إن كان مسموحاً يعزف فوراً، وإلا عند أول لمسة
+                if (ctx && ctx.state === 'running') play();
+                else if (ctx) {
+                    const events = ['pointerdown', 'touchstart', 'keydown', 'click'];
+                    const unlock = () => {
+                        events.forEach(n => window.removeEventListener(n, unlock, true));
+                        ctx.resume().then(play).catch(() => {});
+                    };
+                    events.forEach(n => window.addEventListener(n, unlock, true));
+                }
+            }
+
+            // ---- اهتزاز خفيف عند الضغط على الخدمة ----
+            const container = document.getElementById('services-container');
+            if (container) {
+                container.addEventListener('click', e => {
+                    if (!e.target.closest('#services-container > div')) return;
+                    try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) {}
+                }, true);
+            }
+        })();
     </script>
     <!-- تنبيه الاقتراب من نهاية الصفحة -->
     <div id="end-alert" role="status" aria-live="polite"></div>
