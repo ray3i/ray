@@ -419,7 +419,7 @@
                             <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-tealbrand-500"></i> دعم فني عبر الواتساب</li>
                         </ul>
                     </div>
-                    <button onclick="openOrderModal('الاشتراك في باقة البداية (حسب الطلب)')" class="w-full py-3.5 rounded-2xl bg-slate-100 hover:bg-navy-900 hover:text-white text-navy-900 font-heading font-bold transition-colors cursor-pointer">
+                    <button onclick="openSubscriptionConfirm('باقة البداية')" class="w-full py-3.5 rounded-2xl bg-slate-100 hover:bg-navy-900 hover:text-white text-navy-900 font-heading font-bold transition-colors cursor-pointer">
                         اختر باقة البداية
                     </button>
                 </div>
@@ -445,7 +445,7 @@
                             <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-goldbrand-400"></i> استشارات قانونية وإدارية وتقنية مستمرة</li>
                         </ul>
                     </div>
-                    <button onclick="openOrderModal('الاشتراك في الباقة المتكاملة (حسب الطلب)')" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-goldbrand-500 to-goldbrand-400 hover:opacity-95 text-navy-950 font-heading font-bold shadow-lg transition-all cursor-pointer">
+                    <button onclick="openSubscriptionConfirm('الباقة المتكاملة')" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-goldbrand-500 to-goldbrand-400 hover:opacity-95 text-navy-950 font-heading font-bold shadow-lg transition-all cursor-pointer">
                         اختر الباقة المتكاملة
                     </button>
                 </div>
@@ -469,7 +469,7 @@
                             <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-tealbrand-500"></i> خصم 20% على خدمات التصميم والبرمجة</li>
                         </ul>
                     </div>
-                    <button onclick="openOrderModal('الاشتراك في باقة الأعمال (حسب الطلب)')" class="w-full py-3.5 rounded-2xl bg-slate-100 hover:bg-navy-900 hover:text-white text-navy-900 font-heading font-bold transition-colors cursor-pointer">
+                    <button onclick="openSubscriptionConfirm('باقة الأعمال')" class="w-full py-3.5 rounded-2xl bg-slate-100 hover:bg-navy-900 hover:text-white text-navy-900 font-heading font-bold transition-colors cursor-pointer">
                         اشترك في باقة الأعمال
                     </button>
                 </div>
@@ -807,6 +807,30 @@
         </div>
     </div>
 
+    <!-- ==================== تأكيد الاشتراك ونموذج الاشتراك ==================== -->
+    <div id="subscription-confirm-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl text-center">
+            <h3 class="font-heading text-xl font-black text-navy-900 mb-2">تأكيد الاشتراك</h3>
+            <p id="subscription-confirm-text" class="text-slate-600 mb-6">هل تود الاشتراك في هذه الباقة؟</p>
+            <div class="flex gap-3"><button type="button" onclick="closeSubscriptionConfirm()" class="flex-1 py-3 rounded-xl bg-slate-100 text-navy-900 font-bold">لا</button><button type="button" onclick="continueSubscription()" class="flex-1 py-3 rounded-xl bg-navy-900 text-white font-bold">نعم</button></div>
+        </div>
+    </div>
+    <div id="subscription-form-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+            <h3 class="font-heading text-xl font-black text-navy-900 mb-2">بيانات طلب الاشتراك</h3>
+            <p id="subscription-plan-label" class="text-sm text-slate-500 mb-5"></p>
+            <form id="subscription-form" class="space-y-4">
+                <input id="subscription-name" required maxlength="100" placeholder="الاسم الكامل" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200">
+                <input id="subscription-phone" required type="tel" maxlength="25" placeholder="رقم الجوال" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200">
+                <input id="subscription-location" required maxlength="250" placeholder="المدينة / الموقع" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200">
+                <p id="subscription-form-error" class="hidden text-sm text-red-600"></p>
+                <button id="subscription-submit" type="submit" class="w-full py-3.5 rounded-xl bg-navy-900 text-white font-bold">إرسال طلب الاشتراك</button>
+                <button type="button" onclick="closeSubscriptionForm()" class="w-full py-2 text-slate-500">إلغاء</button>
+            </form>
+            <div id="subscription-form-success" class="hidden text-center py-5"><p class="text-emerald-700 font-bold">تم إرسال طلب الاشتراك، وسيتم إشعارك بعد المراجعة.</p><button type="button" onclick="closeSubscriptionForm()" class="mt-4 px-6 py-2 rounded-xl bg-navy-900 text-white">إغلاق</button></div>
+        </div>
+    </div>
+
     <!-- ==================== نافذة تسجيل الدخول / إنشاء حساب ==================== -->
     <div id="auth-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
         <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
@@ -837,7 +861,19 @@
             <h4 class="font-heading font-bold text-navy-900 mt-6 mb-3">طلباتي</h4>
             <p id="requests-state" class="text-sm text-slate-500"></p>
             <div id="requests-list" class="space-y-3"></div>
+            <h4 class="font-heading font-bold text-navy-900 mt-6 mb-3">اشتراكاتي</h4>
+            <p id="subscriptions-state" class="text-sm text-slate-500"></p>
+            <div id="subscriptions-list" class="space-y-3"></div>
+            <button type="button" id="admin-page-button" class="hidden mt-6 w-full py-3 rounded-xl bg-goldbrand-500 text-navy-950 font-bold">صفحة المسؤول – إدارة الاشتراكات</button>
             <button type="button" id="logout-button" class="mt-6 w-full py-3 rounded-xl bg-slate-100 text-navy-900 font-bold cursor-pointer">تسجيل الخروج</button>
+        </div>
+    </div>
+
+    <div id="admin-subscriptions-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+            <div class="flex items-center justify-between gap-3 mb-5"><h3 class="font-heading text-xl font-black text-navy-900">صفحة المسؤول – قائمة الاشتراكات</h3><button type="button" id="admin-subscriptions-close" class="px-3 py-2 rounded-lg bg-slate-100">إغلاق</button></div>
+            <p id="admin-subscriptions-state" class="text-sm text-slate-500 mb-3">جاري تحميل الاشتراكات...</p>
+            <div id="admin-subscriptions-list" class="space-y-3"></div>
         </div>
     </div>
 
@@ -1592,6 +1628,97 @@
         const requestsList = document.getElementById('requests-list');
         const requestsState = document.getElementById('requests-state');
         const formatDate = value => new Date(value).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' });
+        const ADMIN_EMAIL = 'raycn3ii@gmail.com';
+        let selectedSubscriptionPlan = '';
+        const isAdmin = () => (currentUser?.email || '').toLowerCase() === ADMIN_EMAIL;
+        const subscriptionConfirm = document.getElementById('subscription-confirm-modal');
+        const subscriptionFormModal = document.getElementById('subscription-form-modal');
+        const subscriptionForm = document.getElementById('subscription-form');
+        const subscriptionsList = document.getElementById('subscriptions-list');
+        const subscriptionsState = document.getElementById('subscriptions-state');
+        const adminModal = document.getElementById('admin-subscriptions-modal');
+        function openSubscriptionConfirm(plan) {
+            selectedSubscriptionPlan = plan;
+            document.getElementById('subscription-confirm-text').textContent = `هل تود الاشتراك في ${plan}؟`;
+            subscriptionConfirm.classList.replace('hidden','flex');
+        }
+        function closeSubscriptionConfirm(){ subscriptionConfirm.classList.replace('flex','hidden'); }
+        function continueSubscription(){
+            closeSubscriptionConfirm();
+            if (!currentUser) { setAuthMode(false); openAuthModal(() => continueSubscriptionAfterLogin()); return; }
+            showSubscriptionForm();
+        }
+        function continueSubscriptionAfterLogin(){ showSubscriptionForm(); }
+        function showSubscriptionForm(){
+            document.getElementById('subscription-plan-label').textContent = `الباقة المختارة: ${selectedSubscriptionPlan}`;
+            document.getElementById('subscription-name').value = userName() || '';
+            document.getElementById('subscription-form-error').classList.add('hidden');
+            document.getElementById('subscription-form').classList.remove('hidden');
+            document.getElementById('subscription-form-success').classList.add('hidden');
+            subscriptionFormModal.classList.replace('hidden','flex');
+        }
+        function closeSubscriptionForm(){ subscriptionFormModal.classList.replace('flex','hidden'); }
+        subscriptionForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (!sb || !currentUser) { document.getElementById('subscription-form-error').textContent='يرجى تسجيل الدخول أولاً.'; document.getElementById('subscription-form-error').classList.remove('hidden'); return; }
+            const button=document.getElementById('subscription-submit'); button.disabled=true;
+            const {error}=await sb.from('subscriptions').insert({user_id:currentUser.id,plan:selectedSubscriptionPlan,customer_name:document.getElementById('subscription-name').value.trim(),phone:document.getElementById('subscription-phone').value.trim(),location:document.getElementById('subscription-location').value.trim()});
+            button.disabled=false;
+            if(error){ console.error(error); const el=document.getElementById('subscription-form-error'); el.textContent='تعذر إرسال الطلب. تأكد من إعداد جدول الاشتراكات في Supabase ثم حاول مجدداً.'; el.classList.remove('hidden'); return; }
+            subscriptionForm.classList.add('hidden'); document.getElementById('subscription-form-success').classList.remove('hidden');
+        });
+        function countdownText(expiresAt){
+            const ms=new Date(expiresAt).getTime()-Date.now(); if(ms<=0) return 'انتهت مدة الاشتراك';
+            const d=Math.floor(ms/86400000), h=Math.floor(ms%86400000/3600000), m=Math.floor(ms%3600000/60000), sec=Math.floor(ms%60000/1000);
+            return `المتبقي: ${d} يوم و${h} ساعة و${m} دقيقة و${sec} ثانية`;
+        }
+        async function loadSubscriptions(){
+            if(!sb || !currentUser) return;
+            subscriptionsList.replaceChildren(); subscriptionsState.textContent='جاري تحميل الاشتراكات...';
+            const uid=currentUser.id;
+            const {data,error}=await sb.from('subscriptions').select('id,plan,customer_name,created_at,status,accepted_at,expires_at').eq('user_id',uid).order('created_at',{ascending:false});
+            if(currentUser?.id!==uid) return;
+            if(error){subscriptionsState.textContent='تعذر تحميل الاشتراكات. تحقق من تنفيذ ملف SQL.'; console.error(error); return;}
+            subscriptionsState.textContent=data.length?`عدد الاشتراكات: ${data.length}`:'لا توجد اشتراكات حتى الآن.';
+            data.forEach(item=>{
+                const card=document.createElement('div'); card.className='rounded-2xl border border-slate-200 p-4';
+                const p=document.createElement('p'); p.className='font-bold text-navy-900'; p.textContent=item.plan; card.append(p);
+                const expired = item.status==='accepted' && item.expires_at && new Date(item.expires_at).getTime()<=Date.now();
+                const st=expired?'منتهي':({pending:'قيد المراجعة',accepted:'مقبول',rejected:'مرفوض'}[item.status]||item.status);
+                const status=document.createElement('p'); status.className='text-sm mt-1'; status.textContent=`الحالة: ${st}`; card.append(status);
+                const date=document.createElement('p'); date.className='text-xs text-slate-500 mt-1'; date.textContent=`تاريخ الطلب: ${formatDate(item.created_at)}`; card.append(date);
+                if(item.status==='accepted' && item.expires_at){ const timer=document.createElement('p'); timer.className='text-sm font-bold text-emerald-700 mt-2'; timer.dataset.expires=item.expires_at; timer.textContent=countdownText(item.expires_at); card.append(timer); }
+                subscriptionsList.append(card);
+            });
+        }
+        async function openAdminSubscriptions(){
+            if(!isAdmin()){ alert('هذه الصفحة مخصصة للمسؤول فقط.'); return; }
+            adminModal.classList.replace('hidden','flex'); const state=document.getElementById('admin-subscriptions-state'), list=document.getElementById('admin-subscriptions-list');
+            state.textContent='جاري تحميل الاشتراكات...'; list.replaceChildren();
+            const {data,error}=await sb.from('subscriptions').select('id,plan,customer_name,phone,location,created_at,status').order('created_at',{ascending:false});
+            if(error){state.textContent='تعذر تحميل القائمة. نفّذ ملف SQL في Supabase وتأكد من بريد المسؤول.'; console.error(error); return;}
+            state.textContent=`إجمالي الطلبات: ${data.length}`;
+            data.forEach(item=>{
+                const card=document.createElement('div'); card.className='rounded-2xl border border-slate-200 p-4';
+                const info=document.createElement('div'); info.className='space-y-1 text-sm';
+                [item.plan,`الاسم: ${item.customer_name}`,`الجوال: ${item.phone}`,`الموقع: ${item.location}`,`تاريخ الطلب: ${formatDate(item.created_at)}`,`الحالة: ${{pending:'قيد المراجعة',accepted:'مقبول',rejected:'مرفوض'}[item.status]||item.status}`].forEach(t=>{const p=document.createElement('p');p.textContent=t;info.append(p)}); card.append(info);
+                if(item.status==='pending'){
+                    const actions=document.createElement('div'); actions.className='flex gap-2 mt-3';
+                    [['قبول','accept_subscription','bg-emerald-600'],['رفض','reject_subscription','bg-red-600']].forEach(([label,action,cls])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=`px-5 py-2 rounded-lg text-white font-bold ${cls}`;b.addEventListener('click',()=>updateSubscriptionStatus(item.id,action,b));actions.append(b)}); card.append(actions);
+                }
+                list.append(card);
+            });
+        }
+        async function updateSubscriptionStatus(id, action, button){
+            button.disabled=true;
+            const {data,error}=await sb.rpc(action,{subscription_id:id});
+            if(error){console.error(error);alert('تعذر تحديث الاشتراك. تحقق من إعداد SQL وصلاحيات المسؤول.');button.disabled=false;return;}
+            await openAdminSubscriptions(); await loadSubscriptions();
+        }
+        document.getElementById('admin-page-button').addEventListener('click',openAdminSubscriptions);
+        document.getElementById('admin-subscriptions-close').addEventListener('click',()=>adminModal.classList.replace('flex','hidden'));
+        setInterval(()=>document.querySelectorAll('[data-expires]').forEach(el=>el.textContent=countdownText(el.dataset.expires)),1000);
+
 
         function closeProfile() { profileModal.classList.replace('flex', 'hidden'); }
 
@@ -1603,6 +1730,8 @@
             requestsList.replaceChildren();
             requestsState.textContent = 'جاري تحميل الطلبات...';
             profileModal.classList.replace('hidden', 'flex');
+            document.getElementById('admin-page-button').classList.toggle('hidden', !isAdmin());
+            loadSubscriptions();
 
             const userId = currentUser.id;
             const { data, error } = await sb.from('requests')
@@ -1636,6 +1765,7 @@
             await sb.auth.signOut();
             modalOrderForm.reset();
             requestsList.replaceChildren();
+            subscriptionsList.replaceChildren();
             closeProfile();
         });
         document.querySelectorAll('.account-icon').forEach(b => b.addEventListener('click', () => {
