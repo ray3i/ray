@@ -118,6 +118,135 @@
         .hero-stat { transition:transform .25s, border-color .25s; }
         .hero-stat:hover { transform:translateY(-3px); border-color:rgba(201,173,122,.5); }
     </style>
+    <!-- ===== العقد الإلكتروني (ورقة رسمية) ===== -->
+    <style>
+        .contract-wrap{max-width:880px;margin:0 auto}
+        .contract-paper{position:relative;background:#FFFEFB;color:#1b1914;border:1px solid #C9AD7A;border-radius:6px;padding:clamp(20px,5vw,56px);font-family:'Tajawal',sans-serif;font-size:15px;line-height:2.05;text-align:justify;box-shadow:0 30px 60px -28px rgba(0,0,0,.45),0 0 0 6px #FAF7F1,0 0 0 7px #E6DAC3;color-scheme:light}
+        .contract-paper::before{content:'';position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(to left,#8C6F42,#DCC9A3,#8C6F42);border-radius:6px 6px 0 0}
+        .cp-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:2px solid #AE8D5A;margin-bottom:18px;text-align:right}
+        .cp-brand{display:flex;align-items:center;gap:12px}
+        .cp-brand img{height:64px;width:auto;background:#141414;border-radius:12px;padding:6px}
+        .cp-office{font-family:'Cairo',sans-serif;font-weight:900;font-size:1.5rem;color:#141414;line-height:1.3}
+        .cp-sub{font-size:.8rem;color:#7A5F30;font-weight:700}
+        .cp-meta{font-size:.85rem;line-height:1.9;color:#3a352d}
+        .cp-title{font-family:'Cairo',sans-serif;font-weight:900;font-size:clamp(1.3rem,4vw,1.8rem);text-align:center;color:#141414;margin:14px 0 18px;line-height:1.5}
+        .cp-title::after{content:'';display:block;width:110px;height:3px;margin:8px auto 0;background:linear-gradient(to left,transparent,#AE8D5A,transparent)}
+        .cp-h{font-family:'Cairo',sans-serif;font-weight:800;font-size:1.05rem;color:#7A5F30;background:#FAF7F1;border-right:4px solid #AE8D5A;padding:.2rem .8rem;margin:1.6rem 0 .6rem;text-align:right;line-height:2}
+        .cp-art{margin:.35rem 0}
+        .cp-n{color:#96773F}
+        .cp-ol{margin:.2rem 1.4rem .4rem 0;padding:0;list-style:decimal}
+        .cp-ol li{margin:.1rem 0}
+        .cp-table{width:100%;border-collapse:collapse;margin:.6rem 0;font-size:.95rem;line-height:1.9;text-align:right}
+        .cp-table th{background:#F3EBDA;color:#5b4726;font-family:'Cairo',sans-serif;font-weight:800}
+        .cp-table th,.cp-table td{border:1px solid #D9C9A6;padding:.45rem .7rem;vertical-align:top}
+        .cp-table td.lbl{width:26%;background:#FAF7F1;font-weight:800;color:#5b4726}
+        .cp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem .9rem}
+        .cp-fld{display:flex;flex-direction:column;font-size:.82rem;font-weight:700;color:#5b4726;line-height:1.7}
+        .cp-fld.full{grid-column:1/-1}
+        @media(max-width:640px){.cp-fields{grid-template-columns:1fr}.cp-table td.lbl{width:30%}}
+        .cf,.contract-paper select.cf,.contract-paper textarea.cf{font:inherit;color:#141414!important;background:#FBF6EA!important;border:0;border-bottom:1.5px dashed #AE8D5A;border-radius:4px 4px 0 0;padding:0 .45rem;line-height:1.9;outline:none;display:inline-block;max-width:100%;vertical-align:baseline;text-align:right;box-shadow:none}
+        .cf:focus{border-bottom-style:solid;background:#FFF8E4!important}
+        .cf::placeholder{color:#a59877;font-weight:400}
+        .cf-block{display:block;width:100%;resize:vertical;line-height:1.9;padding:.3rem .6rem;border:1.5px dashed #AE8D5A;border-radius:8px}
+        .cv{font-weight:800;color:#141414;border-bottom:1px solid #C9AD7A;padding:0 .3rem}
+        .cv-block{display:block;white-space:pre-wrap;border:1px solid #E6DAC3;border-radius:8px;padding:.3rem .7rem;font-weight:700;background:#FBF6EA}
+        .cp-sig td{height:3.4rem}
+        .cp-sigline{font-family:'Cairo',sans-serif;font-weight:800;font-size:1.1rem;color:#1d3b6f;font-style:italic}
+        .cp-stamp{display:inline-block;border:2.5px double #1f7a4d;color:#1f7a4d;border-radius:12px;padding:.25rem .9rem;font-weight:800;text-align:center;line-height:1.7;transform:rotate(-4deg)}
+        .cp-foot{margin-top:1.6rem;padding-top:.7rem;border-top:2px solid #AE8D5A;text-align:center;font-size:.78rem;color:#6b5a38}
+        .contract-step{background:#fff;border:1px solid #E6DAC3;border-radius:1rem;padding:1rem;text-align:center}
+        @media print{
+            body.printing-contract>*:not(#contract-viewer){display:none!important}
+            body.printing-contract #contract-viewer{position:static!important;display:block!important;background:none!important;padding:0!important;overflow:visible!important;backdrop-filter:none!important}
+            .no-print{display:none!important}
+            .contract-paper{box-shadow:none;border:none;padding:0;font-size:13px;line-height:1.85}
+            .cp-h,.cp-table tr,.cp-sig{break-inside:avoid}
+            @page{size:A4;margin:14mm}
+        }
+    </style>
+<style>
+        #auth-modal{z-index:95!important}
+        .contract-frame{border:4px solid #C9AD7A;border-radius:1.25rem;padding:clamp(12px,3vw,26px);background:linear-gradient(160deg,#1F1D1A,#141414);box-shadow:0 0 0 2px #0B0B0B,0 0 0 4px #AE8D5A,0 0 50px rgba(201,173,122,.25)}
+    </style>
+<style>
+        /* العقد: ألوان الموقع مع الوضع النهاري/الليلي */
+        #contract-page{background:rgba(250,247,241,.97)}
+        .contract-frame{background:linear-gradient(160deg,#FFFEFB,#FAF7F1);box-shadow:0 0 0 2px #FAF7F1,0 0 0 4px #AE8D5A,0 0 40px rgba(174,141,90,.25)}
+        #contract-page h3.cp-page-title{color:#7A5F30}
+        #contract-close{background:#fff;border:1px solid #C9AD7A;color:#7A5F30}
+        .contract-step{color:#141414}
+        @media screen{
+            html.dark #contract-page{background:rgba(11,11,11,.96)}
+            html.dark .contract-frame{background:linear-gradient(160deg,#1F1D1A,#141414);box-shadow:0 0 0 2px #0B0B0B,0 0 0 4px #AE8D5A,0 0 50px rgba(201,173,122,.25)}
+            html.dark #contract-page h3.cp-page-title{color:#DCC9A3}
+            html.dark #contract-close{background:rgba(255,255,255,.08);border-color:rgba(201,173,122,.4);color:#DCC9A3}
+            html.dark .contract-step{background:#1F1D1A;border-color:#3A352D;color:#E7E2D8}
+            html.dark .contract-paper{background:#1F1D1A;color:#E7E2D8;border-color:#AE8D5A;color-scheme:dark;box-shadow:0 30px 60px -28px rgba(0,0,0,.7),0 0 0 6px #161412,0 0 0 7px #3A352D}
+            html.dark .cp-head{border-bottom-color:#AE8D5A}
+            html.dark .cp-office,html.dark .cp-title{color:#F3EEE3}
+            html.dark .cp-sub{color:#C9AD7A}
+            html.dark .cp-meta{color:#BDB6A9}
+            html.dark .cp-h{background:#2E2A24;color:#DCC9A3}
+            html.dark .cp-n{color:#C9AD7A}
+            html.dark .cp-table th{background:#2E2A24;color:#DCC9A3}
+            html.dark .cp-table th,html.dark .cp-table td{border-color:#3A352D}
+            html.dark .cp-table td.lbl{background:#262320;color:#DCC9A3}
+            html.dark .cp-fld{color:#DCC9A3}
+            html.dark .contract-paper .cf,html.dark .contract-paper select.cf,html.dark .contract-paper textarea.cf{color:#F3EEE3!important;background:#161412!important;border-bottom-color:#AE8D5A}
+            html.dark .contract-paper textarea.cf{border-color:#5a4a2e}
+            html.dark .contract-paper .cf:focus{background:#262320!important}
+            html.dark .contract-paper .cf::placeholder{color:#8a8374}
+            html.dark .cv{color:#F3EEE3;border-bottom-color:#AE8D5A}
+            html.dark .cv-block{background:#161412;border-color:#3A352D}
+            html.dark .cp-sigline{color:#9DB8FF}
+            html.dark .cp-stamp{color:#5FD49A}
+            html.dark .cp-foot{color:#A39C90;border-top-color:#AE8D5A}
+            html.dark #contract-success{background:#12261C;border-color:#1F5A3C;color:#8FE3B6}
+        }
+    </style>
+<style>
+        /* رأس الصفحة والقائمة الجانبية: يتبعان الوضع النهاري/الليلي */
+        #navbar>div,#mobile-drawer{transition:background-color .3s,border-color .3s,color .3s}
+        html:not(.dark) #navbar>div{background:rgba(255,254,251,.92);border-color:rgba(174,141,90,.6);box-shadow:0 12px 30px -14px rgba(60,45,20,.35)}
+        html:not(.dark) #navbar img,html:not(.dark) #mobile-drawer img{background:#141414;border-radius:12px;padding:4px}
+        html:not(.dark) #navbar .text-slate-200,html:not(.dark) #mobile-drawer .text-slate-200{color:#3A352D}
+        html:not(.dark) #navbar .hover\:text-goldbrand-300:hover,html:not(.dark) #navbar .hover\:text-white:hover{color:#8C6F42}
+        html:not(.dark) #navbar .text-slate-300{color:#6B5A38}
+        html:not(.dark) #navbar .text-goldbrand-400{color:#8C6F42}
+        html:not(.dark) #navbar .border-white\/20{border-color:rgba(60,45,20,.18)}
+        html:not(.dark) #navbar .bg-white\/5,html:not(.dark) #mobile-drawer .bg-white\/5{background:rgba(174,141,90,.12)}
+        html:not(.dark) #navbar .border-white\/10,html:not(.dark) #navbar .border-white\/15{border-color:rgba(174,141,90,.4)}
+        html:not(.dark) #mobile-drawer{background:#FFFEFB;border-color:#E6DAC3}
+        html:not(.dark) #mobile-drawer .border-white\/10{border-color:#E6DAC3}
+        html:not(.dark) #mobile-drawer .text-slate-400{color:#6B5A38}
+        html:not(.dark) #mobile-drawer .hover\:bg-white\/10:hover{background:rgba(174,141,90,.14)}
+        html:not(.dark) #mobile-drawer .hover\:text-skybrand-400:hover{color:#8C6F42}
+        html:not(.dark) #mobile-drawer .border-white\/15{border-color:rgba(174,141,90,.4)}
+    </style>
+<style>
+        /* الصفحة كاملة: الواجهة الرئيسية والفوتر تتبعان الوضع النهاري/الليلي */
+        body,#home,footer{transition:background-color .35s,color .35s,border-color .35s}
+        html:not(.dark) #home{background:radial-gradient(ellipse at 50% 0%,#F3E4BF 0%,#FAF3E3 48%,#FFFEFB 100%);color:#141414}
+        html:not(.dark) #home .text-white{color:#141414}
+        html:not(.dark) #home .text-slate-300{color:#4F4531}
+        html:not(.dark) #home .text-slate-400{color:#6B5A38}
+        html:not(.dark) #home .text-goldbrand-300,html:not(.dark) #home .text-goldbrand-400{color:#8C6F42}
+        html:not(.dark) #home .bg-white\/5,html:not(.dark) #home .bg-white\/10{background:rgba(174,141,90,.13)}
+        html:not(.dark) #home .hover\:bg-white\/10:hover{background:rgba(174,141,90,.22)}
+        html:not(.dark) #home .border-white\/10{border-color:rgba(174,141,90,.4)}
+        html:not(.dark) #home .bg-goldbrand-500\/20{background:rgba(174,141,90,.22)}
+        html:not(.dark) #home .hero-shine{background-image:linear-gradient(100deg,#8C6F42 20%,#D2B47A 50%,#8C6F42 80%)}
+        html:not(.dark) .hero-orb{opacity:.45}
+        html:not(.dark) .hero-pattern{opacity:.22}
+        html:not(.dark) footer{background:#F4EDDC;color:#4F4531;border-top-color:#D9C9A6}
+        html:not(.dark) footer .text-white{color:#141414}
+        html:not(.dark) footer .text-slate-300{color:#4F4531}
+        html:not(.dark) footer .text-slate-400{color:#6B5A38}
+        html:not(.dark) footer .border-white\/10{border-color:#D9C9A6}
+        html:not(.dark) footer .bg-white\/5{background:rgba(174,141,90,.18);color:#5B4326}
+        html:not(.dark) footer img{background:#141414;border-radius:14px;padding:6px}
+        html:not(.dark) footer a:hover{color:#8C6F42}
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-skybrand-500 selection:text-white overflow-x-hidden">
     <div id="splash" onclick="this.remove()">
@@ -148,6 +277,7 @@
                 <nav class="hidden xl:flex items-center gap-5 text-sm whitespace-nowrap">
                     <a href="#home" class="nav-link text-slate-200 hover:text-goldbrand-300 font-medium transition-colors">الرئيسية</a>
                     <a href="#services" class="nav-link text-slate-200 hover:text-goldbrand-300 font-medium transition-colors">الخدمات</a>
+                    <a href="#contract" class="nav-link text-slate-200 hover:text-goldbrand-300 font-medium transition-colors">العقود</a>
                     <a href="#how-it-works" class="nav-link text-slate-200 hover:text-goldbrand-300 font-medium transition-colors">خطوات العمل</a>
                     <a href="#pricing" class="nav-link text-slate-200 hover:text-goldbrand-300 font-medium transition-colors">باقات الأسعار</a>
                     <a href="#reviews" class="nav-link text-slate-200 hover:text-goldbrand-300 font-medium transition-colors">التقييمات</a>
@@ -192,6 +322,7 @@
             <nav class="mt-6 space-y-2">
                 <a href="#home" class="drawer-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-skybrand-400 font-medium transition-colors">الرئيسية</a>
                 <a href="#services" class="drawer-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-skybrand-400 font-medium transition-colors">الخدمات</a>
+                <a href="#contract" class="drawer-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-skybrand-400 font-medium transition-colors">العقود</a>
                 <a href="#how-it-works" class="drawer-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-skybrand-400 font-medium transition-colors">خطوات العمل</a>
                 <a href="#pricing" class="drawer-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-skybrand-400 font-medium transition-colors">باقات الأسعار</a>
                 <a href="#reviews" class="drawer-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 hover:text-skybrand-400 font-medium transition-colors">التقييمات</a>
@@ -346,6 +477,50 @@
     </section>
 
     <!-- ==================== 4. قسم خطوات العمل / لماذا تختارنا ==================== -->
+        <!-- ==================== قسم العقود ==================== -->
+    <section id="contract" class="py-20 bg-slate-50 border-t border-slate-200/70">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <span class="text-skybrand-600 font-bold text-sm bg-skybrand-500/10 px-4 py-1.5 rounded-full">العقود</span>
+            <h2 class="font-heading text-3xl sm:text-4xl font-black text-navy-900 mt-4">عقد اتفاقية تطوير موقع إلكتروني</h2>
+            <p class="text-slate-600 mt-3 text-lg">اضغط «عرض العقد» لقراءته، ثم أكمل بياناتك وأرسله إلى مكتب رأي للمراجعة والتوقيع.</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 my-8 text-sm">
+                <div class="contract-step"><i class="fa-solid fa-book-open text-goldbrand-500 text-xl mb-2"></i><p class="font-bold text-navy-900">١. اقرأ العقد</p></div>
+                <div class="contract-step"><i class="fa-solid fa-pen-to-square text-goldbrand-500 text-xl mb-2"></i><p class="font-bold text-navy-900">٢. أكمل بياناتك</p></div>
+                <div class="contract-step"><i class="fa-solid fa-paper-plane text-goldbrand-500 text-xl mb-2"></i><p class="font-bold text-navy-900">٣. أرسله للمكتب</p></div>
+                <div class="contract-step"><i class="fa-solid fa-signature text-goldbrand-500 text-xl mb-2"></i><p class="font-bold text-navy-900">٤. اعتماد وتوقيع</p></div>
+            </div>
+            <button type="button" id="contract-open" class="inline-flex items-center gap-2 px-9 py-4 rounded-2xl bg-gradient-to-l from-goldbrand-500 to-goldbrand-400 text-navy-950 font-heading font-black text-lg shadow-lg shadow-goldbrand-500/25 hover:-translate-y-0.5 transition-all cursor-pointer"><i class="fa-solid fa-file-contract"></i><span>عرض العقد</span></button>
+        </div>
+    </section>
+
+    <!-- صفحة عرض العقد (إطار ذهبي) -->
+    <div id="contract-page" class="fixed inset-0 z-[88] hidden overflow-y-auto p-3 sm:p-8">
+        <div class="contract-frame max-w-4xl mx-auto">
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <h3 class="cp-page-title font-heading font-black text-lg"><i class="fa-solid fa-file-contract ml-2"></i>عرض العقد</h3>
+                <button type="button" id="contract-close" class="px-4 py-2 rounded-xl font-bold text-sm cursor-pointer"><i class="fa-solid fa-xmark ml-1"></i>إغلاق</button>
+            </div>
+            <form id="contract-form" class="contract-wrap" autocomplete="off">
+                <div id="contract-mount"></div>
+                <div class="no-print mt-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+                    <label class="flex items-start gap-3 text-sm text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="agree" required class="mt-1 w-5 h-5 accent-[#96773F]">
+                        <span>أقرّ بأنني قرأت العقد كاملاً وفهمت بنوده، وأن البيانات التي أدخلتها صحيحة، وأوافق على إرساله إلى مكتب رأي للمراجعة والتوقيع.</span>
+                    </label>
+                    <p id="contract-error" class="hidden text-sm font-bold text-amber-700"></p>
+                    <button type="submit" id="contract-submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-goldbrand-500 to-goldbrand-400 text-navy-950 font-heading font-bold cursor-pointer flex items-center justify-center gap-2"><i class="fa-solid fa-paper-plane"></i><span>إرسال العقد إلى مكتب رأي</span></button>
+                </div>
+            </form>
+            <div id="contract-success" class="hidden contract-wrap mt-6 p-6 rounded-3xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-center space-y-3">
+                <i class="fa-solid fa-circle-check text-4xl"></i>
+                <h3 class="font-heading font-black text-xl">تم إرسال العقد إلى مكتب رأي</h3>
+                <p>رقم العقد: <b id="contract-ref" dir="ltr"></b></p>
+                <p class="text-sm">سيراجع المكتب بياناتك ويتواصل معك لإتمام التوقيع. تجد حالة العقد في «ملفي الشخصي ← عقودي».</p>
+                <a id="contract-wa" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold"><i class="fa-brands fa-whatsapp"></i> إشعار المكتب عبر واتساب</a>
+            </div>
+        </div>
+    </div>
+
     <section id="how-it-works" class="py-20 bg-white border-y border-slate-200/70">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-16">
@@ -558,6 +733,8 @@
     </section>
 
     <!-- ==================== 7. قسم تواصل معنا (Contact Section) ==================== -->
+    
+
     <section id="contact" class="py-20 bg-slate-50 border-t border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
@@ -682,6 +859,7 @@
                         <li><a href="#how-it-works" class="hover:text-skybrand-400 transition-colors">خطوات العمل</a></li>
                         <li><a href="#pricing" class="hover:text-skybrand-400 transition-colors">باقات الشركات</a></li>
                         <li><a href="#faq" class="hover:text-skybrand-400 transition-colors">الأسئلة الشائعة</a></li>
+                        <li><a href="#contract" class="hover:text-skybrand-400 transition-colors">العقود</a></li>
                     </ul>
                 </div>
 
@@ -2551,5 +2729,338 @@
     paint();
 })();
 </script>
+    <!-- ==================== منطق العقد الإلكتروني ==================== -->
+    <script>
+    (function () {
+        const PROVIDER = { name: 'مكتب رأي', rep: 'صالح الشريف', addr: 'حائل، المملكة العربية السعودية', phone: '0552300605', email: 'raycn3ii@gmail.com', cr: '', bank: '', iban: '' };
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const STATUS = { sent: 'مرسل · بانتظار اعتماد المكتب', signed: 'موقّع ومعتمد ✅', rejected: 'مرفوض ❌' };
+        const logo = () => document.querySelector('#navbar img')?.src || '';
+        const nf = n => Number.isFinite(n) ? n.toLocaleString('en-US') : '';
+        const fdate = v => new Date(v).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+
+        function contractHTML(v, ed, m) {
+            v = v || {}; m = m || {};
+            const P = PROVIDER;
+            const I = (k, ph, w, o = {}) => ed
+                ? `<input class="cf" name="${k}" value="${esc(v[k])}" placeholder="${esc(ph)}" style="width:${w}"${o.opt ? '' : ' required'}${o.t ? ` type="${o.t}" min="0" step="any" inputmode="decimal"` : ''}>`
+                : `<b class="cv">${esc(v[k]) || '—'}</b>`;
+            const T = (k, ph, opt) => ed
+                ? `<textarea class="cf cf-block" name="${k}" rows="2" placeholder="${esc(ph)}"${opt ? '' : ' required'}>${esc(v[k])}</textarea>`
+                : `<div class="cv-block">${esc(v[k]) || '—'}</div>`;
+            const fld = (l, k, ph, o, cls) => `<label class="cp-fld ${cls || ''}"><span>${l}</span>${I(k, ph, '100%', o)}</label>`;
+            const d = m.date ? new Date(m.date) : new Date();
+            const dayN = d.toLocaleDateString('ar-SA', { weekday: 'long' });
+            const dateS = fdate(d);
+            const sum = [1, 2, 3, 4].reduce((a, i) => a + (Number(v['d' + i]) || 0), 0);
+            const amt = p => v.total ? nf(Number(v.total) * p / 100) + ' ريال' : '—';
+            const art = (n, t, b) => `<div class="cp-art"><b class="cp-n">المادة (${n})${t ? ' — ' + t : ''}:</b> ${b}</div>`;
+            const ol = a => `<ol class="cp-ol">${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
+            const h = t => `<h3 class="cp-h">${t}</h3>`;
+            const vat = ed
+                ? `<select class="cf" name="vat" required><option value="">اختر</option><option${v.vat === 'شاملاً' ? ' selected' : ''}>شاملاً</option><option${v.vat === 'غير شامل' ? ' selected' : ''}>غير شامل</option></select>`
+                : `<b class="cv">${esc(v.vat) || '—'}</b>`;
+            const supp = ed
+                ? `<select class="cf" name="supp"><option${v.supp === 'شهرياً' ? ' selected' : ''}>شهرياً</option><option${v.supp === 'سنوياً' ? ' selected' : ''}>سنوياً</option></select>`
+                : `<b class="cv">${esc(v.supp) || '—'}</b>`;
+            const phases = [['1. التحليل والتصميم', 'تصاميم الواجهات للصفحات الرئيسية واعتمادها'], ['2. البرمجة', 'تنفيذ الواجهات والحسابات والطلبات ولوحة التحكم'], ['3. الاختبار', 'نسخة تجريبية للمراجعة وملاحظات العميل'], ['4. الإطلاق', 'نشر الموقع على النطاق والتدريب والتسليم النهائي']]
+                .map((p, i) => `<tr><td>${p[0]}</td><td>${p[1]}</td><td style="width:7rem">${I('d' + (i + 1), '0', '4.5rem', { t: 'number' })}</td></tr>`).join('');
+            const stamp = m.status === 'signed'
+                ? `<div class="cp-stamp"><i class="fa-solid fa-circle-check"></i> معتمد ومختوم إلكترونياً<br>${P.name}<br><small>${m.signed_at ? fdate(m.signed_at) : ''}</small></div>` : '';
+            const iban = P.iban ? `الآيبان: <b dir="ltr">${esc(P.iban)}</b>${P.bank ? '، لدى بنك ' + esc(P.bank) : ''}` : 'الحساب البنكي المعتمد للطرف الأول الموضّح في الفاتورة الرسمية الصادرة عن كل دفعة';
+
+            return `
+<div class="contract-paper">
+  <div class="cp-head">
+    <div class="cp-brand"><img src="${logo()}" alt="${P.name}"><div><div class="cp-office">${P.name}</div><div class="cp-sub">للخدمات الإلكترونية والمعاملات الرقمية · حائل</div></div></div>
+    <div class="cp-meta"><div>رقم العقد: <b dir="ltr">${m.ref ? esc(m.ref) : 'يُولَّد عند الإرسال'}</b></div><div>التاريخ: <b>${dateS}</b></div></div>
+  </div>
+  <h2 class="cp-title">عقد اتفاقية تطوير موقع إلكتروني</h2>
+  ${h('أولاً: الأطراف والتمهيد')}
+  <p>أُبرم هذا العقد في يوم <b>${dayN}</b> الموافق <b>${dateS}</b> في مدينة ${I('city', 'المدينة', '9rem')}، المملكة العربية السعودية، بين كل من:</p>
+  <table class="cp-table">
+    <tr><th>الطرف</th><th>البيانات</th></tr>
+    <tr><td class="lbl">الطرف الأول (المطوّر)</td><td><b>${P.name}</b> · يمثله: ${P.rep}${P.cr ? ' · السجل/الترخيص: ' + esc(P.cr) : ''}<br>العنوان: ${P.addr} · الجوال: <span dir="ltr">${P.phone}</span> · البريد الإلكتروني: ${P.email}</td></tr>
+    <tr><td class="lbl">الطرف الثاني (العميل)</td><td><div class="cp-fields">
+      ${fld('الاسم / الجهة', 'c_name', 'الاسم الكامل أو اسم الجهة')}
+      ${fld('رقم الهوية / السجل التجاري', 'c_id', 'أدخل الرقم')}
+      ${fld('العنوان', 'c_addr', 'المدينة، الحي، الشارع')}
+      ${fld('الجوال', 'c_phone', '05xxxxxxxx')}
+      ${fld('البريد الإلكتروني', 'c_email', 'name@example.com')}
+      ${fld('الممثل النظامي (للجهات)', 'c_rep', 'اتركه فارغاً للأفراد', { opt: true })}
+    </div></td></tr>
+  </table>
+  <p><b>تمهيد:</b> يمتلك الطرف الأول الخبرة في تصميم وبرمجة المواقع والمنصات الإلكترونية، ويرغب الطرف الثاني في تكليفه بتصميم وتطوير موقع إلكتروني للخدمات والمعاملات الرقمية بحسب المواصفات الواردة في هذا العقد. وقد أقرّ الطرفان بأهليتهما النظامية للتعاقد، واتفقا على ما يلي:</p>
+  ${art(1, '', 'يُعدّ التمهيد أعلاه والملحق (أ) (مواصفات الموقع) جزءاً لا يتجزأ من هذا العقد ويُقرآن معه.')}
+  ${art(2, '', 'يُقصد بالألفاظ التالية المعاني الموضحة أمام كل منها: «الموقع» هو الموقع الإلكتروني محل العقد بجميع صفحاته ولوحاته وقواعد بياناته؛ «المخرجات» هي ما يسلّمه الطرف الأول من تصاميم وأكواد ووثائق؛ «التسليم النهائي» هو إتاحة الموقع بصورته المكتملة للطرف الثاني واعتماده كتابياً.')}
+
+  ${h('ثانياً: موضوع العقد ونطاق العمل')}
+  ${art(3, 'موضوع العقد', `يلتزم الطرف الأول بتصميم وبرمجة وتجهيز موقع إلكتروني باسم ${I('site_name', 'اسم الموقع', '11rem')} ونطاق ${I('domain', 'www.example.com', '11rem')} لصالح الطرف الثاني، وفق المواصفات والمخرجات الواردة في هذه المادة والملحق (أ).`)}
+  ${art(4, 'نطاق العمل', 'يشمل العمل ما يلي:' + ol([
+      'واجهة عربية بالكامل بتخطيط من اليمين إلى اليسار، متجاوبة مع الجوال والحاسب اللوحي والحاسب المكتبي.',
+      'الصفحة الرئيسية وصفحات التعريف بالجهة والخدمات والأسئلة الشائعة وصفحة التواصل.',
+      'دليل خدمات قابل للبحث والتصنيف، مع نموذج تقديم طلب خدمة وإرفاق المستندات.',
+      'نظام حسابات للمستخدمين: تسجيل، دخول، استعادة كلمة المرور، ملف شخصي، ومتابعة الطلبات.',
+      'باقات الاشتراك الشهرية وطلبات الاشتراك وإدارتها.',
+      'لوحة تحكم للمسؤول لإدارة الطلبات والاشتراكات والمستخدمين والمحتوى.',
+      'ربط الموقع بقاعدة البيانات والخدمات السحابية المتفق عليها، وإعداد التواصل عبر واتساب والبريد الإلكتروني.',
+      'نموذج تقييم الخدمة وإشعارات إرسال الطلب والتواصل.',
+      'إعدادات أساسية لمحركات البحث، وسرعة التحميل، وأمان الاتصال (HTTPS).',
+      `تدريب الطرف الثاني على إدارة الموقع لمدة ${I('train', 'عدد', '4rem', { t: 'number' })} ساعة، وتسليم دليل استخدام مختصر.`]))}
+  ${art(5, 'ما لا يشمله العقد', 'لا يشمل العقد، ما لم يُتفق عليه كتابةً بملحق مستقل وبمقابل إضافي: كتابة المحتوى النصي أو تصوير الوسائط، وإعداد الهوية البصرية والشعار، وبوابات الدفع الإلكتروني، والتطبيقات الجوالة، والإعلانات والتسويق، ولغات إضافية غير العربية، وأي ميزة غير واردة في الملحق (أ).')}
+  ${art(6, 'التغييرات في النطاق', 'أي إضافة أو تعديل جوهري على نطاق العمل بعد توقيع العقد يُعدّ طلب تغيير، يُقدَّم كتابياً، ويحدد الطرف الأول أثره على المدة والتكلفة، ولا يُنفَّذ إلا بعد موافقة الطرف الثاني كتابةً.')}
+
+  ${h('ثالثاً: مدة التنفيذ والتسليم والمراجعات')}
+  ${art(7, 'المدة', `تبدأ مدة التنفيذ من تاريخ استلام الطرف الأول الدفعة الأولى وجميع ما يلزم من معلومات ومحتوى من الطرف الثاني، وتستمر <b class="sum-out">${sum || '—'}</b> يوم عمل، وفق المراحل التالية:`)}
+  <table class="cp-table"><tr><th>المرحلة</th><th>المحصلة</th><th>المدة (يوم عمل)</th></tr>${phases}</table>
+  ${art(8, 'تمديد المدة', 'تُمدّد المدة بمقدار مدة التأخير إذا تأخر الطرف الثاني في تزويد المحتوى أو البيانات أو الملاحظات أو الاعتمادات أو الدفعات خلال 3 أيام عمل من طلبها، أو طلب تغييرات في النطاق، أو وقعت قوة قاهرة أو عطل في خدمات الطرف الثالث.')}
+  ${art(9, 'المراجعات', `يشمل المقابل المتفق عليه جولتين من التعديلات على التصاميم في كل مرحلة، وجولة واحدة على النسخة التجريبية. وما زاد على ذلك يُحاسب عليه بمبلغ ${I('extra', 'المبلغ', '6rem', { t: 'number' })} ريال لكل جولة إضافية.`)}
+  ${art(10, 'التسليم والاستلام', 'يُشعِر الطرف الأول الطرف الثاني كتابياً (ولو عبر الواتساب أو البريد الإلكتروني) بجاهزية الموقع للمعاينة. وللطرف الثاني مدة 7 أيام لفحصه وإبلاغ الطرف الأول بملاحظاته كتابةً. وإذا انقضت هذه المدة دون ملاحظات أو بدأ الطرف الثاني استخدام الموقع فعلياً للعملاء أو نشره للجمهور، اعتُبر ذلك استلاماً نهائياً للموقع، مع بقاء الضمان المنصوص عليه في هذا العقد.')}
+
+  ${h('رابعاً: المقابل المالي والدفعات')}
+  ${art(11, 'المقابل', `مقابل جميع أعمال هذا العقد مبلغ إجمالي قدره ${I('total', 'المبلغ', '7rem', { t: 'number' })} ريال سعودي (فقط ${I('total_words', 'المبلغ كتابةً', '12rem')} ريال سعودي لا غير)، ${vat} ضريبة القيمة المضافة إن وجبت.`)}
+  ${art(12, 'جدول الدفعات', '')}
+  <table class="cp-table"><tr><th>الدفعة</th><th>النسبة</th><th>المبلغ</th><th>موعد الاستحقاق</th></tr>
+    <tr><td>الأولى</td><td>40%</td><td><b class="amt" data-p="40">${amt(40)}</b></td><td>عند توقيع العقد، وهي شرط لبدء التنفيذ</td></tr>
+    <tr><td>الثانية</td><td>30%</td><td><b class="amt" data-p="30">${amt(30)}</b></td><td>عند تسليم النسخة التجريبية للمراجعة</td></tr>
+    <tr><td>الثالثة</td><td>30%</td><td><b class="amt" data-p="30">${amt(30)}</b></td><td>قبل النشر على النطاق والتسليم النهائي</td></tr></table>
+  ${art(13, 'طريقة السداد', `يُسدد المبلغ بالتحويل البنكي إلى حساب الطرف الأول؛ ${iban}، وتُصدر فاتورة عن كل دفعة وفق الأنظمة المعمول بها.`)}
+  ${art(14, 'التأخر في السداد', 'إذا تأخر الطرف الثاني عن أي دفعة أكثر من 7 أيام من موعد استحقاقها، جاز للطرف الأول إيقاف العمل دون مسؤولية، وتُمدّد مدة التنفيذ بمقدار مدة التوقف.')}
+  ${art(15, 'المصاريف الخارجية', 'لا تدخل في المقابل رسوم تسجيل النطاق والاستضافة واشتراكات قواعد البيانات ورسائل الواتساب التجارية وأي خدمات مدفوعة من طرف ثالث، وهي على حساب الطرف الثاني، وتُسجَّل باسمه وبياناته ما لم يُتفق على خلاف ذلك كتابةً.')}
+  ${art(16, 'عدم الاسترجاع', 'الدفعات المسددة عن مراحل أنجزت فعلياً لا تُسترد، وللطرف الثاني استرجاع ما دفعه عن مراحل لم يبدأ العمل فيها عند إنهاء العقد من طرف المطور أو بالاتفاق، بعد خصم ما أُنجز من العمل.')}
+
+  ${h('خامساً: التزامات الأطراف والملكية الفكرية والسرية')}
+  ${art(17, 'التزامات الطرف الأول', ol([
+      'تنفيذ العمل بمهنية وحسب المواصفات المتفق عليها وفي المدة المحددة.',
+      'إطلاع الطرف الثاني على مراحل العمل وإتاحة نسخة تجريبية للمعاينة.',
+      'اتخاذ التدابير المعقولة لحماية الموقع وبيانات المستخدمين من الوصول غير المصرح به، منها تشفير الاتصال وضبط صلاحيات الوصول لقاعدة البيانات.',
+      'عدم استخدام أي مكونات برمجية أو محتوى ينتهك حقوق الغير، مع التصريح بالمكتبات مفتوحة المصدر المستخدمة وتراخيصها.']))}
+  ${art(18, 'التزامات الطرف الثاني', ol([
+      'تزويد المحتوى والشعار والصور والبيانات اللازمة في المواعيد المتفق عليها، وتعيين منسق مخوَّل للتواصل واعتماد المراحل.',
+      'التأكد من أن ما يزوّد به من محتوى وخدمات مملوك له أو مرخص باستخدامه، وأن الخدمات التي يعرضها عبر الموقع نظامية ومرخصة من الجهات المختصة.',
+      'الالتزام بسداد الدفعات في مواعيدها، وبالحفاظ على بيانات دخول لوحة التحكم وقاعدة البيانات سرية.',
+      'تحمّل المسؤولية النظامية عن جمع بيانات مستخدمي الموقع ومعالجتها، بما في ذلك نشر سياسة خصوصية وشروط استخدام متوافقة مع نظام حماية البيانات الشخصية السعودي.']))}
+  ${art(19, 'الملكية الفكرية', 'تؤول إلى الطرف الثاني ملكية التصاميم والمحتوى والشفرة المخصصة له التي سلمها المطور بعد سداد كامل المقابل. ويحتفظ الطرف الأول بحقوقه في الأدوات والقوالب والمكتبات البرمجية العامة والمعرفة الفنية المستخدمة في التطوير وله استخدامها في مشاريعه الأخرى، كما تبقى تراخيص المكتبات مفتوحة المصدر لأصحابها. ويجوز للطرف الأول عرض الموقع ضمن ملف أعماله ما لم يعترض الطرف الثاني كتابةً.')}
+  ${art(20, 'السرية', 'يلتزم كل طرف بعدم إفشاء أي معلومات سرية تخص الطرف الآخر أو عملائه أو أنظمته اطلع عليها بمناسبة هذا العقد، ولا استخدامها لغير غرض التنفيذ، ويستمر هذا الالتزام مدة ثلاث سنوات بعد انتهاء العقد. ولا يشمل ذلك ما كان معلناً للعموم أو ما تلزم الجهات النظامية بالكشف عنه.')}
+
+  ${h('سادساً: الضمان والمسؤولية والإنهاء والنزاعات والتوقيع')}
+  ${art(21, 'الضمان والصيانة', `يضمن الطرف الأول إصلاح أي خلل برمجي يخالف المواصفات المتفق عليها مجاناً مدة 90 يوماً من تاريخ التسليم النهائي. ولا يشمل الضمان: الأعطال الناجمة عن تعديل الطرف الثاني أو غيره للشفرة، أو انقطاع خدمات الاستضافة أو قاعدة البيانات أو النطاق أو أي جهة ثالثة، أو سوء الاستخدام، أو اختلاف بيئات التشغيل والمتصفحات القديمة. وبعد انتهاء مدة الضمان تُقدّم الصيانة والدعم بمقابل ${I('sup', 'المبلغ (اختياري)', '8rem', { t: 'number', opt: true })} ريال ${supp} بموجب اتفاق مستقل (اختياري).`)}
+  ${art(22, 'حدود المسؤولية', 'لا يكون الطرف الأول مسؤولاً عن محتوى الموقع أو عن الخدمات والمعاملات التي يقدمها الطرف الثاني لعملائه، أو عن أي أضرار غير مباشرة أو خسائر أرباح أو فوات فرصة. ولا تتجاوز مسؤوليته في أي حال إجمالي المبلغ المسدد فعلياً بموجب هذا العقد، ما لم يثبت الغش أو الخطأ الجسيم.')}
+  ${art(23, 'القوة القاهرة', 'لا يُسأل أي طرف عن التأخر أو الإخلال الناجم عن قوة قاهرة خارجة عن إرادته ولا يمكن توقعها أو دفعها، على أن يُشعِر الطرف الآخر كتابةً خلال 5 أيام من علمه بها.')}
+  ${art(24, 'الإنهاء', ol([
+      'يجوز لأي طرف إنهاء العقد إذا أخل الطرف الآخر بأحد التزاماته الجوهرية ولم يعالج الإخلال خلال 15 يوماً من إشعاره كتابةً.',
+      'يجوز للطرف الثاني إنهاء العقد بإشعار كتابي مسبق مدته 7 أيام، ويسدد مقابل ما أُنجز من العمل حتى تاريخ الإشعار وفق نسبة الإنجاز.',
+      'عند الإنهاء يسلّم المطور ما أنجزه من أعمال بعد سداد مستحقاته، ويسلّم الطرف الثاني أي بيانات أو وثائق خاصة بالمطور.']))}
+  ${art(25, 'الإشعارات', 'عناوين الطرفين وأرقام جوالهما وبريدهما الإلكتروني المذكورة في صدر العقد هي موطنهما النظامي للمراسلات، وتُعدّ المراسلات عبر الواتساب أو البريد الإلكتروني منتجة لآثارها النظامية، ولأي طرف تغيير بياناته بإشعار كتابي.')}
+  ${art(26, 'النظام الواجب التطبيق وحل النزاعات', `يخضع هذا العقد لأنظمة المملكة العربية السعودية. ويتم حل أي خلاف بين الطرفين ودياً خلال 30 يوماً من إخطار أحدهما للآخر بوقوع الخلاف، فإن تعذر ذلك فالمحاكم المختصة في مدينة <b>${esc(v.city) || '........'}</b> هي المختصة بالنظر فيه.`)}
+  ${art(27, 'أحكام عامة', 'يمثل هذا العقد بملحقه الاتفاق الكامل بين الطرفين ويلغي ما سبقه من مفاوضات، ولا يُعدّل إلا بملحق مكتوب موقع من الطرفين. وإذا بطل بند منه بقيت باقي البنود نافذة. حُرّر هذا العقد من نسختين بيد كل طرف نسخة، أو موقّعاً إلكترونياً بما يتفق مع نظام التعاملات الإلكترونية.')}
+
+  ${h('التوقيع')}
+  <table class="cp-table cp-sig"><tr><th></th><th>الطرف الأول (المطوّر)</th><th>الطرف الثاني (العميل)</th></tr>
+    <tr><td class="lbl">الاسم</td><td><b>${P.name}</b> — ${P.rep}</td><td>${I('sig_name', 'اكتب اسمك الكامل للتوقيع', '100%')}</td></tr>
+    <tr><td class="lbl">الصفة</td><td>مالك المكتب / الممثل المخوّل</td><td>${I('sig_role', 'العميل / الممثل النظامي', '100%')}</td></tr>
+    <tr><td class="lbl">التوقيع</td><td>${stamp}</td><td>${v.sig_name ? `<span class="cp-sigline">${esc(v.sig_name)}</span>` : (ed ? '<small style="color:#8a7a55">يُعتمد توقيعك باسمك المكتوب أعلاه</small>' : '')}</td></tr>
+    <tr><td class="lbl">التاريخ</td><td>${m.signed_at ? fdate(m.signed_at) : ''}</td><td>${dateS}</td></tr></table>
+
+  ${h('الملحق (أ): مواصفات الموقع')}
+  <table class="cp-table">
+    <tr><td class="lbl">اسم الموقع ونطاقه</td><td>${I('site_name_a', 'اسم الموقع ونطاقه', '100%')}</td></tr>
+    <tr><td class="lbl">الصفحات والوظائف المطلوبة (يُعدّل ما ورد في المادة 4)</td><td>${T('pages', 'اكتب الصفحات والوظائف المطلوبة')}</td></tr>
+    <tr><td class="lbl">الخدمات والباقات المراد عرضها في الموقع</td><td>${T('services', 'اكتب الخدمات والباقات')}</td></tr>
+    <tr><td class="lbl">الخدمات التقنية المستخدمة (استضافة، قاعدة بيانات، بريد)</td><td>${T('tech', 'مثال: استضافة، قاعدة بيانات Supabase، بريد إلكتروني')}</td></tr>
+    <tr><td class="lbl">أي متطلبات خاصة</td><td>${T('special', 'اختياري', true)}</td></tr>
+  </table>
+  <div class="cp-foot">${P.name} · ${P.addr} · <span dir="ltr">+966 ${P.phone.replace(/^0/, '')}</span> · ${P.email}</div>
+</div>`;
+        }
+
+
+        const cp=document.getElementById('contract-page');
+        const openCP=()=>{cp.classList.remove('hidden');cp.classList.add('block');cp.scrollTop=0;document.body.style.overflow='hidden';};
+        const closeCP=()=>{cp.classList.add('hidden');cp.classList.remove('block');document.body.style.overflow='';};
+        document.getElementById('contract-open').addEventListener('click',openCP);
+        document.getElementById('contract-close').addEventListener('click',closeCP);
+        // ---------- النموذج في الصفحة ----------
+        const form = $('contract-form'), mount = $('contract-mount'), errEl = $('contract-error');
+        mount.innerHTML = contractHTML({ sig_role: 'العميل' }, true, {});
+        const recalc = () => {
+            const s = [1, 2, 3, 4].reduce((a, i) => a + (Number(form.elements['d' + i]?.value) || 0), 0);
+            form.querySelector('.sum-out').textContent = s || '—';
+            const t = Number(form.elements.total.value);
+            form.querySelectorAll('.amt').forEach(el => el.textContent = t ? nf(t * el.dataset.p / 100) + ' ريال' : '—');
+            const sn = form.elements.site_name.value; const sa = form.elements.site_name_a;
+            if (!sa.dataset.touched) sa.value = [sn, form.elements.domain.value].filter(Boolean).join(' — ');
+        };
+        form.addEventListener('input', e => { if (e.target.name === 'site_name_a') e.target.dataset.touched = '1'; recalc(); });
+        form.addEventListener('focusin', () => {
+            if (!currentUser) return;
+            const set = (k, val) => { const el = form.elements[k]; if (el && !el.value && val) el.value = val; };
+            set('c_name', userName()); set('c_email', currentUser.email); set('c_phone', currentUser.user_metadata?.phone); set('sig_name', userName());
+        }, { once: true });
+
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            errEl.classList.add('hidden');
+            if (!form.reportValidity()) return;
+            if (!sb) { errEl.textContent = 'الخدمة غير متاحة حالياً، تواصل معنا عبر واتساب.'; errEl.classList.remove('hidden'); return; }
+            if (!currentUser) { setAuthMode(false); openAuthModal(() => form.requestSubmit()); return; }
+            const btn = $('contract-submit'); btn.disabled = true;
+            const client = Object.fromEntries(new FormData(form)); delete client.agree;
+            client.contract_date = new Date().toISOString(); client.account_email = currentUser.email || '';
+            const ref = 'CTR-' + Date.now().toString(36).toUpperCase() + Math.floor(100 + Math.random() * 900);
+            const { error } = await sb.from('contracts').insert({ ref, user_id: currentUser.id, client });
+            btn.disabled = false;
+            if (error) { console.error(error); errEl.textContent = 'تعذر إرسال العقد. تأكد من تنفيذ ملف contracts.sql في Supabase ثم حاول مجدداً.'; errEl.classList.remove('hidden'); return; }
+            form.classList.add('hidden');
+            $('contract-ref').textContent = ref;
+            $('contract-wa').href = 'https://wa.me/966' + PROVIDER.phone.replace(/^0/, '') + '?text=' + encodeURIComponent('السلام عليكم، أرسلت عقد تطوير موقع إلكتروني برقم ' + ref + ' عبر موقع رأي، أرجو المراجعة والتوقيع.');
+            $('contract-success').classList.remove('hidden');
+            $('contract-success').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            loadMine();
+        });
+
+        // ---------- نوافذ العرض والإدارة ----------
+        document.body.insertAdjacentHTML('beforeend', `
+<div id="contract-viewer" class="fixed inset-0 z-[90] hidden items-start justify-center overflow-y-auto p-3 sm:p-6 bg-navy-950/85 backdrop-blur-sm">
+  <div class="w-full max-w-4xl">
+    <div class="no-print flex flex-wrap items-center gap-2 mb-3 bg-white rounded-2xl p-3 border border-slate-200">
+      <span id="cv-status" class="font-bold text-sm text-navy-900 ml-auto"></span>
+      <button type="button" id="cv-approve" class="hidden px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold text-sm">اعتماد وتوقيع</button>
+      <button type="button" id="cv-reject" class="hidden px-4 py-2 rounded-lg bg-red-600 text-white font-bold text-sm">رفض</button>
+      <button type="button" id="cv-print" class="px-4 py-2 rounded-lg bg-goldbrand-500 text-navy-950 font-bold text-sm"><i class="fa-solid fa-print ml-1"></i>طباعة / PDF</button>
+      <button type="button" id="cv-close" class="px-4 py-2 rounded-lg bg-slate-100 text-navy-900 font-bold text-sm">إغلاق</button>
+    </div>
+    <div id="cv-body"></div>
+  </div>
+</div>
+<div id="contracts-admin-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+  <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+    <div class="flex items-center justify-between gap-3 mb-5"><h3 class="font-heading text-xl font-black text-navy-900">صفحة المسؤول – عقود العملاء</h3><button type="button" id="contracts-admin-close" class="px-3 py-2 rounded-lg bg-slate-100">إغلاق</button></div>
+    <p id="contracts-admin-state" class="text-sm text-slate-500 mb-3"></p>
+    <div id="contracts-admin-list" class="space-y-3"></div>
+  </div>
+</div>`);
+        const viewer = $('contract-viewer');
+        const show = el => { el.classList.remove('hidden'); el.classList.add('flex'); };
+        const hide = el => { el.classList.add('hidden'); el.classList.remove('flex'); };
+        let current = null;
+        function openViewer(row) {
+            current = row;
+            $('cv-body').innerHTML = contractHTML(row.client, false, { ref: row.ref, status: row.status, signed_at: row.signed_at, date: row.client?.contract_date || row.created_at });
+            $('cv-status').textContent = `${row.ref} · ${STATUS[row.status] || row.status}`;
+            const act = isAdmin() && row.status === 'sent';
+            $('cv-approve').classList.toggle('hidden', !act); $('cv-reject').classList.toggle('hidden', !act);
+            show(viewer); viewer.scrollTop = 0;
+        }
+        $('cv-close').addEventListener('click', () => hide(viewer));
+        $('cv-print').addEventListener('click', () => {
+            document.body.classList.add('printing-contract');
+            window.addEventListener('afterprint', () => document.body.classList.remove('printing-contract'), { once: true });
+            window.print();
+        });
+        async function setStatus(status) {
+            if (!current || !isAdmin()) return;
+            const patch = { status, signed_at: status === 'signed' ? new Date().toISOString() : null };
+            const { data, error } = await sb.from('contracts').update(patch).eq('id', current.id).select();
+            if (error || !data?.length) { console.error(error); alert('تعذر تحديث العقد. تأكد من تنفيذ contracts.sql وأنك مسجل بحساب المسؤول.'); return; }
+            openViewer(data[0]); loadAdmin(); loadMine();
+        }
+        $('cv-approve').addEventListener('click', () => confirm('اعتماد العقد وتوقيعه باسم مكتب رأي؟') && setStatus('signed'));
+        $('cv-reject').addEventListener('click', () => confirm('رفض هذا العقد؟') && setStatus('rejected'));
+
+        const card = (row, who) => {
+            const c = document.createElement('div'); c.className = 'rounded-2xl border border-slate-200 p-4';
+            const lines = [[row.ref, 'font-bold text-skybrand-500'], [who ? `${row.client?.c_name || ''} — ${row.client?.site_name || ''}` : (row.client?.site_name || 'عقد تطوير موقع'), 'text-sm text-navy-900 mt-1'], [`تاريخ الإرسال: ${fdate(row.created_at)}`, 'text-xs text-slate-500 mt-1'], [`الحالة: ${STATUS[row.status] || row.status}`, 'text-sm font-bold text-navy-900 mt-1']];
+            lines.forEach(([t, cls]) => { const p = document.createElement('p'); p.textContent = t; p.className = cls; c.append(p); });
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = 'عرض العقد'; b.className = 'mt-3 px-5 py-2 rounded-lg bg-navy-900 text-white font-bold text-sm cursor-pointer';
+            b.addEventListener('click', () => openViewer(row)); c.append(b);
+            return c;
+        };
+        async function loadMine() {
+            const list = $('my-contracts-list'), st = $('my-contracts-state');
+            if (!list || !sb || !currentUser) return;
+            const uid = currentUser.id;
+            const { data, error } = await sb.from('contracts').select('id,ref,client,status,created_at,signed_at').eq('user_id', uid).order('created_at', { ascending: false });
+            if (currentUser?.id !== uid) return;
+            if (error) { console.error(error); st.textContent = 'تعذر تحميل العقود.'; return; }
+            st.textContent = data.length ? `عدد العقود: ${data.length}` : 'لا توجد عقود حتى الآن.';
+            list.replaceChildren(...data.map(r => card(r, false)));
+        }
+        async function loadAdmin() {
+            const list = $('contracts-admin-list'), st = $('contracts-admin-state');
+            st.textContent = 'جاري تحميل العقود...'; list.replaceChildren();
+            const { data, error } = await sb.from('contracts').select('id,ref,client,status,created_at,signed_at').order('created_at', { ascending: false });
+            if (error) { console.error(error); st.textContent = 'تعذر تحميل العقود. نفّذ ملف contracts.sql في Supabase.'; return; }
+            st.textContent = `إجمالي العقود: ${data.length}`;
+            list.replaceChildren(...data.map(r => card(r, true)));
+        }
+        $('contracts-admin-close').addEventListener('click', () => hide($('contracts-admin-modal')));
+
+        // ---------- إضافة «عقودي» وزر المسؤول إلى الملف الشخصي ----------
+        $('logout-button').insertAdjacentHTML('beforebegin', `
+<h4 class="font-heading font-bold text-navy-900 mt-6 mb-3">عقودي</h4>
+<p id="my-contracts-state" class="text-sm text-slate-500"></p>
+<div id="my-contracts-list" class="space-y-3"></div>
+<button type="button" id="admin-contracts-button" class="hidden mt-4 w-full py-3 rounded-xl bg-goldbrand-500 text-navy-950 font-bold">صفحة المسؤول – عقود العملاء</button>`);
+        $('admin-contracts-button').addEventListener('click', () => { if (!isAdmin()) return; show($('contracts-admin-modal')); loadAdmin(); });
+        const baseOpenProfile = window.openProfile;
+        window.openProfile = function () {
+            const r = baseOpenProfile.apply(this, arguments);
+            $('admin-contracts-button').classList.toggle('hidden', !isAdmin());
+            $('my-contracts-list').replaceChildren(); $('my-contracts-state').textContent = 'جاري تحميل العقود...';
+            loadMine();
+            return r;
+        };
+    })();
+    </script>
+
+    <!-- صوت لمس خفيف لكل الموقع (يعمل على الجوال والحاسب) -->
+    <script>
+    (function () {
+        let on = true;
+        try { on = localStorage.getItem('ray-sound') !== 'off'; } catch (e) {}
+        const AC = window.AudioContext || window.webkitAudioContext;
+        let ctx = null, last = 0;
+        function unlock() {
+            if (!AC) return;
+            try {
+                if (!ctx) {
+                    ctx = new AC();
+                    const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource();
+                    s.buffer = b; s.connect(ctx.destination); s.start(0);
+                }
+                if (ctx.state !== 'running') ctx.resume();
+            } catch (e) {}
+        }
+        function blip(strong) {
+            if (!ctx || ctx.state !== 'running') return;
+            try {
+                const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(strong ? 880 : 560, t);
+                o.frequency.exponentialRampToValueAtTime(strong ? 620 : 420, t + 0.07);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(strong ? 0.07 : 0.035, t + 0.008);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+                o.connect(g); g.connect(ctx.destination);
+                o.start(t); o.stop(t + 0.12);
+            } catch (e) {}
+            try { if (navigator.vibrate && strong) navigator.vibrate(6); } catch (e) {}
+        }
+        function touch(e) {
+            if (!on) return;
+            unlock();
+            const now = Date.now(); if (now - last < 80) return; last = now;
+            const el = e.target && e.target.closest ? e.target : null;
+            blip(!!(el && el.closest('a,button,input,select,textarea,label,[onclick],.cursor-pointer')));
+        }
+        // touchstart للجوال، pointerdown للحاسب، click احتياطاً (مطلوب لفتح الصوت في iOS)
+        document.addEventListener('touchstart', touch, { passive: true });
+        document.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') touch(e); }, { passive: true });
+        document.addEventListener('touchend', unlock, { passive: true });
+        document.addEventListener('click', e => { unlock(); if (!on) return; if (Date.now() - last > 300) touch(e); }, { passive: true });
+    })();
+    </script>
 </body>
 </html>
