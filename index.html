@@ -838,11 +838,12 @@
             <button type="button" id="auth-close" aria-label="إغلاق النافذة" class="absolute top-5 left-5 w-9 h-9 rounded-xl bg-slate-100 text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
             <h3 id="auth-title" class="font-heading text-xl font-black text-navy-900 mb-1">إنشاء حساب جديد</h3>
             <p class="text-sm text-slate-500 mb-4">يلزم وجود حساب لإرسال طلب خدمة أو تقييم.</p>
-            <p class="text-xs text-slate-500 mb-4">تسجيل الحساب متاح عبر البريد الإلكتروني فقط.</p>
+            <p id="auth-description" class="text-xs text-slate-500 mb-4">أدخل بريدك الإلكتروني ورقم جوالك عند إنشاء الحساب. تسجيل الدخول يكون بالبريد الإلكتروني.</p>
             <p id="auth-info" class="hidden mb-4 text-sm font-bold text-emerald-700"></p>
             <form id="auth-form" class="space-y-4">
                 <input id="auth-name" type="text" autocomplete="name" maxlength="60" required placeholder="الاسم الكامل" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
                 <input id="auth-email" type="email" autocomplete="email" required placeholder="البريد الإلكتروني" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
+                <input id="auth-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="رقم الجوال مع مفتاح الدولة مثال +9665xxxxxxxx" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
                 <input id="auth-password" type="password" autocomplete="new-password" minlength="8" required placeholder="كلمة المرور (8 خانات على الأقل)" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
                 <button type="button" id="auth-forgot" class="hidden text-sm font-bold text-skybrand-500 cursor-pointer">نسيت كلمة المرور؟</button>
                 <p id="auth-error" class="hidden text-sm font-bold text-amber-700"></p>
@@ -1579,10 +1580,17 @@
         function setAuthMode(signup) {
             signupMode = signup;
             const nameInput = document.getElementById('auth-name');
+            const phoneInput = document.getElementById('auth-phone');
             nameInput.classList.toggle('hidden', !signup);
             nameInput.disabled = !signup;
+            phoneInput.classList.toggle('hidden', !signup);
+            phoneInput.required = signup;
+            phoneInput.disabled = !signup;
             document.getElementById('auth-password').autocomplete = signup ? 'new-password' : 'current-password';
             document.getElementById('auth-forgot').classList.toggle('hidden', signup);
+            document.getElementById('auth-description').textContent = signup
+                ? 'أدخل الاسم والبريد الإلكتروني ورقم الجوال لإنشاء حسابك. لن تحتاج إلى تأكيد الجوال؛ تسجيل الدخول لاحقاً بالبريد الإلكتروني وكلمة المرور.'
+                : 'سجّل الدخول باستخدام البريد الإلكتروني وكلمة المرور.';
             document.getElementById('auth-title').textContent = signup ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
             document.getElementById('auth-submit').textContent = signup ? 'إنشاء الحساب' : 'دخول';
             document.getElementById('auth-switch').textContent = signup ? 'لديك حساب؟ سجّل الدخول' : 'ليس لديك حساب؟ أنشئ حساباً';
@@ -1599,29 +1607,104 @@
         document.getElementById('auth-close').addEventListener('click', closeAuthModal);
         document.getElementById('auth-switch').addEventListener('click', () => setAuthMode(!signupMode));
 
+        // ترحيب بعد تسجيل الدخول، مع نغمة لطيفة على الجوال.
+        let welcomeAudioContext = null;
+        function playMobileWelcomeSound() {
+            if (!window.matchMedia('(max-width: 767px)').matches) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = welcomeAudioContext || (welcomeAudioContext = new AudioCtx());
+                if (ctx.state === 'suspended') ctx.resume();
+                const now = ctx.currentTime;
+                [659.25, 783.99, 987.77].forEach((frequency, index) => {
+                    const oscillator = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(frequency, now + index * 0.13);
+                    gain.gain.setValueAtTime(0.0001, now + index * 0.13);
+                    gain.gain.exponentialRampToValueAtTime(0.12, now + index * 0.13 + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.13 + 0.28);
+                    oscillator.connect(gain);
+                    gain.connect(ctx.destination);
+                    oscillator.start(now + index * 0.13);
+                    oscillator.stop(now + index * 0.13 + 0.3);
+                });
+            } catch (err) { console.debug('Welcome sound unavailable', err); }
+        }
+        function showWelcomeBack(user) {
+            const old = document.getElementById('welcome-back-toast');
+            if (old) old.remove();
+            const name = user?.user_metadata?.name || user?.email?.split('@')[0] || 'عميلنا العزيز';
+            const toast = document.createElement('div');
+            toast.id = 'welcome-back-toast';
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            toast.style.cssText = 'position:fixed;z-index:120;top:18px;left:50%;transform:translateX(-50%);width:min(92vw,430px);padding:16px 20px;border-radius:18px;background:#10243a;color:#fff;box-shadow:0 12px 35px rgba(0,0,0,.25);text-align:center;font-family:Cairo,sans-serif;';
+            const heading = document.createElement('div');
+            heading.textContent = 'أهلاً بعودتك! 👋';
+            heading.style.cssText = 'font-size:18px;font-weight:900;color:#DCC9A3;margin-bottom:4px;';
+            const message = document.createElement('div');
+            message.textContent = `سعداء بعودتك يا ${name}`;
+            message.style.cssText = 'font-size:14px;';
+            toast.append(heading, message);
+            document.body.append(toast);
+            playMobileWelcomeSound();
+            setTimeout(() => {
+                toast.style.transition = 'opacity .35s, transform .35s';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translate(-50%,-12px)';
+                setTimeout(() => toast.remove(), 400);
+            }, 5000);
+        }
+
         authForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const button = document.getElementById('auth-submit');
             const email = document.getElementById('auth-email').value.trim();
+            const phone = document.getElementById('auth-phone').value.trim().replace(/[\s()-]/g, '');
+            if (signupMode && !/^\+?[0-9]{8,15}$/.test(phone)) {
+                authError.textContent = 'أدخل رقم جوال صحيحاً مع مفتاح الدولة، مثال +9665xxxxxxxx.';
+                authError.classList.remove('hidden');
+                return;
+            }
             const password = document.getElementById('auth-password').value;
             const name = document.getElementById('auth-name').value.trim();
+            // بدء تهيئة الصوت أثناء ضغطة المستخدم حتى تسمح متصفحات الجوال بتشغيله لاحقاً.
+            if (!signupMode && window.matchMedia('(max-width: 767px)').matches) {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        welcomeAudioContext = welcomeAudioContext || new AudioCtx();
+                        if (welcomeAudioContext.state === 'suspended') welcomeAudioContext.resume();
+                    }
+                } catch (err) {}
+            }
             button.disabled = true;
             authError.classList.add('hidden');
-            const { data, error } = signupMode
-                ? await sb.auth.signUp({ email, password, options: { data: { name } } })
-                : await sb.auth.signInWithPassword({ email, password });
+            let result;
+            try {
+                result = signupMode
+                    ? await sb.auth.signUp({ email, password, options: { data: { name, phone } } })
+                    : await sb.auth.signInWithPassword({ email, password });
+            } catch (err) {
+                result = { data: null, error: err };
+            }
+            const { data, error } = result;
             button.disabled = false;
             if (error || !data.session) {
                 authError.textContent = !error ? 'تم إنشاء الحساب. افتح رابط التأكيد في بريدك ثم سجّل الدخول.'
                     : /already registered/i.test(error.message) ? 'هذا البريد مسجل مسبقاً، سجّل الدخول.'
-                    : /invalid login/i.test(error.message) ? 'البريد أو كلمة المرور غير صحيحة.'
-                    : 'تعذر إتمام العملية، تأكد من البيانات وحاول مرة أخرى.';
+                    : /invalid login|invalid credentials/i.test(error.message) ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
+                    : 'تعذر إتمام العملية. تحقق من البيانات وحاول مرة أخرى.';
                 authError.classList.remove('hidden');
                 return;
             }
             currentUser = data.session.user;
+            const wasLogin = !signupMode;
             authForm.reset();
             closeAuthModal();
+            if (wasLogin) showWelcomeBack(currentUser);
             paintAuthButtons();
             const next = afterLogin;
             afterLogin = null;
@@ -2055,10 +2138,12 @@
                     c.className = 'rounded-2xl border border-skybrand-200 bg-skybrand-50/70 p-3 text-sm';
                     const h = document.createElement('p');
                     h.className = 'font-bold text-navy-900';
-                    h.textContent = '✅ تم إنجاز معاملتك' + (i.read ? '' : '  • جديد');
+                    const rejected = i.status === 'rejected';
+                    h.textContent = (rejected ? '❌ تم رفض الطلب' : '✅ تم قبول الطلب') + (i.read ? '' : '  • جديد');
+                    if (rejected) c.className = 'rounded-2xl border border-red-200 bg-red-50/70 p-3 text-sm';
                     const p = document.createElement('p');
                     p.className = 'text-slate-600 mt-1';
-                    p.textContent = `تم قبول طلبك رقم ${i.ref}` + (i.service ? ` (${i.service})` : '');
+                    p.textContent = (rejected ? `تم رفض طلبك رقم ${i.ref}` : `تم قبول طلبك رقم ${i.ref}`) + (i.service ? ` (${i.service})` : '');
                     const t = document.createElement('p');
                     t.className = 'text-xs text-slate-500 mt-1';
                     t.textContent = formatDate(i.at);
@@ -2096,20 +2181,29 @@
                 try {
                     const { data, error } = await sb.from('requests')
                         .select('ref, service, service_type, status')
-                        .eq('user_id', uid).eq('status', 'accepted');
+                        .eq('user_id', uid).in('status', ['accepted', 'rejected']);
                     if (error || currentUser?.id !== uid) return;
                     const st = store.load(uid) || { known: [], items: [] };
-                    const fresh = data.filter(r => !st.known.includes(r.ref));
+                    // نسجل كل انتقال لحالة نهائية مرة واحدة لكل طلب.
+                    const fresh = data.filter(r => !st.known.includes(`${r.ref}:${r.status}`));
                     if (!fresh.length) { paintBadge(); return; }
                     const open = profileModal.classList.contains('flex');
                     fresh.forEach(r => {
-                        st.known.push(r.ref);
-                        st.items.unshift({ ref: r.ref, service: r.service_type ? `${r.service} - ${r.service_type}` : r.service, at: Date.now(), read: open });
+                        st.known.push(`${r.ref}:${r.status}`);
+                        st.items.unshift({ ref: r.ref, status: r.status, service: r.service_type ? `${r.service} - ${r.service_type}` : r.service, at: Date.now(), read: open });
                     });
                     st.items = st.items.slice(0, 30);
+                    st.known = st.known.slice(-200);
                     store.save(uid, st);
-                    if (fresh.length === 1) toast('تم إنجاز معاملتك ✅', `تم قبول طلبك رقم ${fresh[0].ref}`);
-                    else toast('تم إنجاز معاملاتك ✅', `تم قبول ${fresh.length} من طلباتك`);
+                    const rejected = fresh.filter(r => r.status === 'rejected');
+                    const accepted = fresh.filter(r => r.status === 'accepted');
+                    if (fresh.length === 1) {
+                        const r = fresh[0];
+                        toast(r.status === 'rejected' ? 'تم رفض الطلب' : 'تم قبول الطلب ✅', `${r.status === 'rejected' ? 'نأسف، تم رفض' : 'تم قبول'} طلبك رقم ${r.ref}`);
+                    } else {
+                        if (rejected.length) toast('تنبيه: تم رفض طلب', `تم رفض ${rejected.length} من طلباتك`);
+                        if (accepted.length) toast('تم قبول الطلبات ✅', `تم قبول ${accepted.length} من طلباتك`);
+                    }
                     paintBadge();
                     if (open) { renderBox(); openProfile(); }
                 } finally { busy = false; }
