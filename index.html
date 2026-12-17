@@ -843,7 +843,7 @@
             <form id="auth-form" class="space-y-4">
                 <input id="auth-name" type="text" autocomplete="name" maxlength="60" required placeholder="الاسم الكامل" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
                 <input id="auth-email" type="email" autocomplete="email" required placeholder="البريد الإلكتروني" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
-                <input id="auth-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="رقم الجوال مع مفتاح الدولة مثال +9665xxxxxxxx" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
+                <input id="auth-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="رقم الجوال مثال 05xxxxxxxx" maxlength="10" dir="rtl" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
                 <input id="auth-password" type="password" autocomplete="new-password" minlength="8" required placeholder="كلمة المرور (8 خانات على الأقل)" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500">
                 <button type="button" id="auth-forgot" class="hidden text-sm font-bold text-skybrand-500 cursor-pointer">نسيت كلمة المرور؟</button>
                 <p id="auth-error" class="hidden text-sm font-bold text-amber-700"></p>
@@ -1667,9 +1667,11 @@
             e.preventDefault();
             const button = document.getElementById('auth-submit');
             const email = document.getElementById('auth-email').value.trim();
-            const phone = document.getElementById('auth-phone').value.trim().replace(/[\s()-]/g, '');
-            if (signupMode && !/^\+?[0-9]{8,15}$/.test(phone)) {
-                authError.textContent = 'أدخل رقم جوال صحيحاً مع مفتاح الدولة، مثال +9665xxxxxxxx.';
+            const phone = document.getElementById('auth-phone').value.trim()
+                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+                .replace(/[\s()-]/g, '');
+            if (signupMode && !/^05[0-9]{8}$/.test(phone)) {
+                authError.textContent = 'أدخل رقم جوال صحيحاً من 10 أرقام يبدأ بـ 05.';
                 authError.classList.remove('hidden');
                 return;
             }
@@ -1701,7 +1703,11 @@
                 authError.textContent = !error ? 'تم إنشاء الحساب. افتح رابط التأكيد في بريدك ثم سجّل الدخول.'
                     : /already registered/i.test(error.message) ? 'هذا البريد مسجل مسبقاً، سجّل الدخول.'
                     : /invalid login|invalid credentials/i.test(error.message) ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
-                    : 'تعذر إتمام العملية. تحقق من البيانات وحاول مرة أخرى.';
+                    : /rate limit|security purposes/i.test(error.message) ? 'محاولات كثيرة، انتظر قليلاً ثم حاول مرة أخرى.'
+                    : /password/i.test(error.message) ? 'كلمة المرور ضعيفة، اختر كلمة أطول فيها حروف وأرقام ورموز.'
+                    : /signups? (not allowed|is disabled|are disabled)|provider is disabled/i.test(error.message) ? 'التسجيل بالبريد متوقف حالياً من إعدادات الموقع.'
+                    : `تعذر إتمام العملية. (${error.message})`;
+                if (error) console.error(error);
                 authError.classList.remove('hidden');
                 return;
             }
