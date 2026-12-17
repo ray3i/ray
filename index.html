@@ -1695,13 +1695,13 @@
             if(!isAdmin()){ alert('هذه الصفحة مخصصة للمسؤول فقط.'); return; }
             adminModal.classList.replace('hidden','flex'); const state=document.getElementById('admin-subscriptions-state'), list=document.getElementById('admin-subscriptions-list');
             state.textContent='جاري تحميل الاشتراكات...'; list.replaceChildren();
-            const {data,error}=await sb.from('subscriptions').select('id,plan,customer_name,phone,location,created_at,status').order('created_at',{ascending:false});
+            const {data,error}=await sb.from('subscriptions').select('id,plan,customer_name,phone,location,created_at,status,accepted_at,expires_at').order('created_at',{ascending:false});
             if(error){state.textContent='تعذر تحميل القائمة. نفّذ ملف SQL في Supabase وتأكد من بريد المسؤول.'; console.error(error); return;}
             state.textContent=`إجمالي الطلبات: ${data.length}`;
             data.forEach(item=>{
                 const card=document.createElement('div'); card.className='rounded-2xl border border-slate-200 p-4';
                 const info=document.createElement('div'); info.className='space-y-1 text-sm';
-                [item.plan,`الاسم: ${item.customer_name}`,`الجوال: ${item.phone}`,`الموقع: ${item.location}`,`تاريخ الطلب: ${formatDate(item.created_at)}`,`الحالة: ${{pending:'قيد المراجعة',accepted:'مقبول',rejected:'مرفوض'}[item.status]||item.status}`].forEach(t=>{const p=document.createElement('p');p.textContent=t;info.append(p)}); card.append(info);
+                [item.plan,`الاسم: ${item.customer_name}`,`الجوال: ${item.phone}`,`الموقع: ${item.location}`,`تاريخ الطلب: ${formatDate(item.created_at)}`,...(item.accepted_at?[`تاريخ بداية الاشتراك: ${formatDate(item.accepted_at)}`,`تاريخ الانتهاء: ${formatDate(item.expires_at)}`]:[]),`الحالة: ${{pending:'قيد المراجعة',accepted:'مقبول',rejected:'مرفوض'}[item.status]||item.status}`].forEach(t=>{const p=document.createElement('p');p.textContent=t;info.append(p)}); card.append(info);
                 if(item.status==='pending'){
                     const actions=document.createElement('div'); actions.className='flex gap-2 mt-3';
                     [['قبول','accept_subscription','bg-emerald-600'],['رفض','reject_subscription','bg-red-600']].forEach(([label,action,cls])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=`px-5 py-2 rounded-lg text-white font-bold ${cls}`;b.addEventListener('click',()=>updateSubscriptionStatus(item.id,action,b));actions.append(b)}); card.append(actions);
@@ -1712,7 +1712,8 @@
         async function updateSubscriptionStatus(id, action, button){
             button.disabled=true;
             const {data,error}=await sb.rpc(action,{subscription_id:id});
-            if(error){console.error(error);alert('تعذر تحديث الاشتراك. تحقق من إعداد SQL وصلاحيات المسؤول.');button.disabled=false;return;}
+            if(error){console.error(error);alert('تعذر تحديث الاشتراك: '+error.message);button.disabled=false;return;}
+            if(data!==true){alert('لم يتم تحديث الطلب؛ ربما تم التعامل معه مسبقاً. حدّث القائمة وحاول مجدداً.');button.disabled=false;return;}
             await openAdminSubscriptions(); await loadSubscriptions();
         }
         document.getElementById('admin-page-button').addEventListener('click',openAdminSubscriptions);
