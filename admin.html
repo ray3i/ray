@@ -3852,6 +3852,13 @@ html.dark #home{--seam:#161412}
   </div>
   <div id="admin-dashboard" class="hidden">
    <div class="flex flex-wrap items-center justify-between gap-3 mb-5"><div><h2 class="font-heading text-xl font-black text-navy-900">مركز التحكم</h2><p class="text-sm text-slate-500 mt-1">اختر القسم الذي تريد إدارته</p></div><span class="px-3 py-2 rounded-full bg-goldbrand-500/15 text-goldbrand-600 text-xs font-bold"><i class="fa-solid fa-shield-halved ml-1"></i>وصول المسؤول</span></div>
+   <section id="top-customer" class="rounded-2xl border border-goldbrand-400/40 bg-white dark:bg-navy-800 p-5 mb-5" aria-labelledby="top-customer-title">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+     <div class="flex items-center gap-3"><span class="w-11 h-11 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-lg"><i class="fa-solid fa-crown"></i></span><div><h2 id="top-customer-title" class="font-heading text-lg font-black text-navy-900">العميل الأكثر استخداماً للموقع</h2><p class="text-xs text-slate-500">يُحسب من مجموع الطلبات والاشتراكات والعقود لكل حساب (بدون حساب المسؤول)</p></div></div>
+     <button id="top-customer-refresh" type="button" class="px-3 py-2 rounded-xl border border-goldbrand-400/50 text-xs font-bold"><i class="fa-solid fa-rotate ml-1"></i>تحديث</button>
+    </div>
+    <div id="top-customer-body"><p class="text-sm text-slate-500">جاري الحساب...</p></div>
+   </section>
    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
     <button id="admin-open-customers" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-users"></i></span><b class="block text-navy-900 text-lg">العملاء والعقود</b><span class="block text-slate-500 text-sm mt-2">عرض بيانات العملاء والبحث وإدارة العقود وإلغاؤها</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">فتح القسم <i class="fa-solid fa-arrow-left mr-1"></i></span></button>
     <button id="admin-open-subscriptions" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-credit-card"></i></span><b class="block text-navy-900 text-lg">الاشتراكات</b><span class="block text-slate-500 text-sm mt-2">عرض طلبات الاشتراك ومراجعتها وقبولها أو رفضها</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">فتح القسم <i class="fa-solid fa-arrow-left mr-1"></i></span></button>
@@ -3878,6 +3885,65 @@ html.dark #home{--seam:#161412}
  document.getElementById('admin-open-subscriptions').addEventListener('click',()=>document.getElementById('admin-page-button')?.click());
  if(typeof sb!=='undefined' && sb){sb.auth.getSession().then(({data})=>showDashboard(data?.session?.user||null));sb.auth.onAuthStateChange((_event,session)=>showDashboard(session?.user||null));}
  else showAccess('تعذر الاتصال بخدمة تسجيل الدخول. تحقق من إعدادات Supabase.');
+})();
+</script>
+
+<script>
+/* ===== بطاقة: العميل الأكثر استخداماً للموقع ===== */
+(function(){
+ const dash=document.getElementById('admin-dashboard'), box=document.getElementById('top-customer-body'), btn=document.getElementById('top-customer-refresh');
+ if(!dash||!box) return;
+ let busy=false, last=0;
+ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+ const when=v=>{if(!v)return '—';const d=new Date(v);return isNaN(d)?'—':d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'medium'});};
+ const nameOf=u=>(u&&(u.name||u.email||u.phone))||'حساب محذوف';
+ const chip=(label,n)=>{const c=el('div','rounded-xl border border-goldbrand-400/40 px-3 py-2 text-center min-w-[84px]');c.append(el('div','text-lg font-black',String(n)),el('div','text-xs text-slate-500',label));return c;};
+ async function load(force){
+  if(busy||typeof sb==='undefined'||!sb) return;
+  if(!force&&Date.now()-last<30000) return;
+  busy=true; box.replaceChildren(el('p','text-sm text-slate-500','جاري الحساب...'));
+  try{
+   const q=t=>sb.rpc('admin_list_rows',{tbl:t,lim:5000});
+   const [u,r,s,c]=await Promise.all([sb.rpc('admin_list_users'),q('requests'),q('subscriptions'),q('contracts')]);
+   const bad=[u,r,s,c].find(x=>x.error); if(bad) throw bad.error;
+   const users=new Map((Array.isArray(u.data)?u.data:[]).map(x=>[String(x.id),x]));
+   const stats=new Map(); let linked=0, total=0;
+   const add=(rows,key)=>(Array.isArray(rows)?rows:[]).forEach(row=>{
+    total++; if(!row.user_id) return; linked++;
+    const id=String(row.user_id); let e=stats.get(id);
+    if(!e){e={id,u:users.get(id),requests:0,subs:0,contracts:0,total:0,lastAt:0};stats.set(id,e);}
+    e[key]++; e.total++; const t=row.created_at?+new Date(row.created_at):0; if(t>e.lastAt) e.lastAt=t;
+   });
+   add(r.data,'requests'); add(s.data,'subs'); add(c.data,'contracts');
+   if(total&&!linked) throw new Error('السجلات لا تحتوي حقل user_id فلا يمكن ربطها بالحسابات.');
+   const list=[...stats.values()].filter(e=>!(e.u&&e.u.is_admin)).sort((a,b)=>b.total-a.total||b.lastAt-a.lastAt);
+   box.replaceChildren();
+   if(!list.length){box.append(el('p','text-sm text-slate-500','لا توجد نشاطات من العملاء بعد.'));last=Date.now();return;}
+   const top=list[0], wrap=el('div','flex flex-wrap items-center gap-4');
+   const info=el('div','flex-1 min-w-[200px]');
+   info.append(el('p','font-heading text-xl font-black text-navy-900',nameOf(top.u)));
+   if(top.u&&top.u.email) info.append(el('p','text-sm text-slate-500 break-all',top.u.email));
+   if(top.u&&top.u.phone) info.append(el('p','text-sm text-slate-500',top.u.phone));
+   info.append(el('p','text-xs text-slate-500 mt-1','آخر نشاط: '+when(top.lastAt)+' — إجمالي النشاطات: '+top.total));
+   const chips=el('div','flex flex-wrap gap-2');
+   chips.append(chip('طلبات',top.requests),chip('اشتراكات',top.subs),chip('عقود',top.contracts));
+   wrap.append(info,chips); box.append(wrap);
+   if(list.length>1){
+    const rest=el('div','mt-4 pt-3 border-t border-goldbrand-400/30 text-sm space-y-1');
+    rest.append(el('p','text-xs font-bold text-slate-500 mb-1','الأكثر نشاطاً بعده'));
+    list.slice(1,5).forEach((e,i)=>rest.append(el('p','',(i+2)+'. '+nameOf(e.u)+' — '+e.total+' نشاط')));
+    box.append(rest);
+   }
+   last=Date.now();
+  }catch(err){
+   console.error(err);
+   const m=(err&&err.message)||String(err);
+   box.replaceChildren(el('p','text-sm text-red-700',/function|schema cache|not authorized/i.test(m)?'تعذر الحساب: صلاحيات الخادم غير مفعّلة. نفّذ ملف admin_full_access.sql في Supabase.':'تعذر الحساب: '+m));
+  }finally{busy=false;}
+ }
+ btn&&btn.addEventListener('click',()=>load(true));
+ new MutationObserver(()=>{if(!dash.classList.contains('hidden')) load(false);}).observe(dash,{attributes:true,attributeFilter:['class']});
+ if(!dash.classList.contains('hidden')) load(false);
 })();
 </script>
 
