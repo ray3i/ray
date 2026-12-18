@@ -4240,6 +4240,7 @@ html.dark #home{--seam:#161412}
   const top=el('div','row'); top.append(el('b','',nameOf(e.u)),el('span','am-pill',total+' ختم'));
   c.append(top);
   if(e.u&&(e.u.email||e.u.phone)) c.append(el('div','row',[e.u.phone,e.u.email].filter(Boolean).join(' — ')));
+  if(e.u&&e.u.id&&window.raySid) c.append(el('div','row','رقم العميل (ID): '+window.raySid(e.u.id)));
   /* البطاقة: شبكة من 10 خانات */
   const grid=el('div',''); grid.style.cssText='display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0;padding:10px;border-radius:14px;border:1px dashed rgba(174,141,90,.7);background:rgba(174,141,90,.07)';
   for(let i=0;i<CARD;i++){
@@ -4259,7 +4260,7 @@ html.dark #home{--seam:#161412}
  }
  function render(){
   const list=$('am-loyalty-list'); list.replaceChildren();
-  const hit=e=>{if(!q)return true;const u=e.u||{};return [nameOf(u),u.email,u.phone].filter(Boolean).join(' ').toLowerCase().includes(q);};
+  const hit=e=>{if(!q)return true;const u=e.u||{};return [nameOf(u),u.email,u.phone,u.id&&window.raySid?window.raySid(u.id):''].filter(Boolean).join(' ').toLowerCase().includes(q);};
   const shown=customers.filter(hit);
   const st=$('am-loyalty-state'); st.className='am-state';
   st.textContent='العملاء: '+customers.length+' — إجمالي الأختام: '+customers.reduce((a,e)=>a+e.stamps.length,0)+' — المعروض: '+shown.length;
@@ -4273,6 +4274,22 @@ html.dark #home{--seam:#161412}
 })();
 </script>
 
+<script>
+/* رقم العميل (ID): نفس خوارزمية الموقع تماماً، يُشتق من معرّف الحساب فيظهر للعميل في ملفه ويمكن البحث به هنا */
+window.raySid = function (uid) {
+    const str = 'ray-id:' + String(uid || '');
+    let h1 = 0x9e3779b9, h2 = 0x85ebca6b;
+    for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 2654435761);
+        h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    const a = h1 >>> 0, A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    return A[a % 26] + A[Math.floor(a / 26) % 26] + String((h2 >>> 0) % 100000000).padStart(8, '0');
+};
+</script>
 <style id="am-style">
 /* ===== إدارة البيانات (تحكم كامل) ===== */
 .am-overlay { position:fixed; inset:0; z-index:95; display:none; align-items:flex-start; justify-content:center; padding:16px; background:rgba(11,11,11,.82); backdrop-filter:blur(4px); overflow-y:auto; }
@@ -4325,7 +4342,7 @@ html.dark .am-err { color:#f5b5a8; }
     <div class="am-head"><h3><i class="fa-solid fa-sliders"></i> إدارة البيانات — تحكم كامل</h3><button type="button" id="am-close" class="am-btn">إغلاق</button></div>
     <div id="am-server" class="hidden"></div>
     <div id="am-tabs" class="am-tabs"></div>
-    <div class="am-bar"><input id="am-search" class="am-search" type="search" placeholder="بحث في كل الحقول..."><button type="button" id="am-refresh" class="am-btn"><i class="fa-solid fa-rotate"></i> تحديث</button><button type="button" id="am-export" class="am-btn gold"><i class="fa-solid fa-file-csv"></i> تصدير Excel</button></div>
+    <div class="am-bar"><input id="am-search" class="am-search" type="search" placeholder="بحث في كل الحقول أو برقم العميل (ID)..."><button type="button" id="am-refresh" class="am-btn"><i class="fa-solid fa-rotate"></i> تحديث</button><button type="button" id="am-export" class="am-btn gold"><i class="fa-solid fa-file-csv"></i> تصدير Excel</button></div>
     <p id="am-state" class="am-state"></p>
     <div id="am-list" class="am-list"></div>
   </div>
@@ -4393,6 +4410,7 @@ html.dark .am-err { color:#f5b5a8; }
         const res = tab.users ? await sb.rpc('admin_list_users') : await sb.rpc('admin_list_rows', { tbl: tab.key, lim: 2000 });
         if (res.error) { console.error(res.error); state.textContent = 'تعذر التحميل: ' + errMsg(res.error); return; }
         rows = Array.isArray(res.data) ? res.data : [];
+        rows.forEach(r => { const uid = tab.users ? r.id : r.user_id; if (uid) r.cid = window.raySid(uid); });
         if (tab.users) {
             const rr = await sb.rpc('admin_restricted_users');
             restrictOK = !rr.error;
@@ -4414,7 +4432,9 @@ html.dark .am-err { color:#f5b5a8; }
     function rowCard(r) {
         const c = el('div', 'am-card');
         tab.sum(r).forEach(([k, v]) => { if (v === undefined || v === null || v === '') return; const row = el('div', 'row'); row.append(el('b', '', k + ':'), el('span', '', String(v))); c.append(row); });
+        if (r.cid) { const row = el('div', 'row'); row.append(el('b', '', 'رقم العميل (ID):'), el('span', '', r.cid)); c.append(row); }
         const acts = el('div', 'acts');
+        if (r.cid) { const g = el('button', 'am-btn', 'حساب العميل'); g.type = 'button'; g.addEventListener('click', () => gotoUser(r.cid)); acts.append(g); }
         if (tab.statuses && r.status !== undefined) {
             const sel = el('select', 'am-sel'); sel.setAttribute('aria-label', 'تغيير الحالة');
             const opts = tab.statuses.includes(r.status) ? tab.statuses : [r.status, ...tab.statuses];
@@ -4429,9 +4449,13 @@ html.dark .am-err { color:#f5b5a8; }
         return c;
     }
 
+    function gotoUser(cid) {
+        tab = TABLES.find(x => x.users); buildTabs(); $('am-search').value = cid; load();
+    }
+
     function userCard(u) {
         const c = el('div', 'am-card');
-        [['الاسم', u.name], ['البريد', u.email], ['الجوال', u.phone], ['التسجيل', fmt(u.created_at)], ['آخر دخول', fmt(u.last_sign_in_at)], ['الحساب', u.confirmed ? 'مؤكد' : 'غير مؤكد']].forEach(([k, v]) => { if (!v) return; const row = el('div', 'row'); row.append(el('b', '', k + ':'), el('span', '', String(v))); c.append(row); });
+        [['رقم العميل (ID)', u.cid], ['الاسم', u.name], ['البريد', u.email], ['الجوال', u.phone], ['التسجيل', fmt(u.created_at)], ['آخر دخول', fmt(u.last_sign_in_at)], ['الحساب', u.confirmed ? 'مؤكد' : 'غير مؤكد']].forEach(([k, v]) => { if (!v) return; const row = el('div', 'row'); row.append(el('b', '', k + ':'), el('span', '', String(v))); c.append(row); });
         const acts = el('div', 'acts');
         if (u.restricted) { c.style.borderColor = '#b3261e'; const p = el('span', 'am-pill', 'مقيّد'); p.style.background = 'rgba(179,38,30,.18)'; p.style.color = '#b3261e'; acts.append(p); }
         if (u.is_admin) acts.append(el('span', 'am-pill', 'مسؤول'));
@@ -4439,6 +4463,7 @@ html.dark .am-err { color:#f5b5a8; }
             const t = el('button', u.restricted ? 'am-btn green' : 'am-btn gold', u.restricted ? 'رفع التقييد' : 'تقييد'); t.type = 'button';
             t.addEventListener('click', () => toggleRestrict(u, t)); acts.append(t);
         }
+        if (u.cid) { const cp = el('button', 'am-btn', 'نسخ ID'); cp.type = 'button'; cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(u.cid); cp.textContent = 'تم النسخ ✓'; } catch (_) { cp.textContent = u.cid; } setTimeout(() => { cp.textContent = 'نسخ ID'; }, 1500); }); acts.append(cp); }
         const uwa = waButton(u); if (uwa) acts.append(uwa);
         if (!u.is_admin) { const d = el('button', 'am-btn red', 'حذف المستخدم'); d.type = 'button'; d.addEventListener('click', () => removeUser(u)); acts.append(d); }
         c.append(acts); return c;
