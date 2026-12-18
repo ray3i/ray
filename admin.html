@@ -3854,7 +3854,8 @@ html.dark #home{--seam:#161412}
    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
     <button id="admin-open-customers" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-users"></i></span><b class="block text-navy-900 text-lg">العملاء والعقود</b><span class="block text-slate-500 text-sm mt-2">عرض بيانات العملاء والبحث وإدارة العقود وإلغاؤها</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">فتح القسم <i class="fa-solid fa-arrow-left mr-1"></i></span></button>
     <button id="admin-open-subscriptions" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-credit-card"></i></span><b class="block text-navy-900 text-lg">الاشتراكات</b><span class="block text-slate-500 text-sm mt-2">عرض طلبات الاشتراك ومراجعتها وقبولها أو رفضها</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">فتح القسم <i class="fa-solid fa-arrow-left mr-1"></i></span></button>
-    <a href="index.html" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-globe"></i></span><b class="block text-navy-900 text-lg">واجهة الموقع</b><span class="block text-slate-500 text-sm mt-2">العودة إلى صفحة منصة رأي الرئيسية</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">زيارة الموقع <i class="fa-solid fa-arrow-left mr-1"></i></span></a>
+    <button id="admin-open-manager" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-sliders"></i></span><b class="block text-navy-900 text-lg">إدارة البيانات (تحكم كامل)</b><span class="block text-slate-500 text-sm mt-2">تعديل وحذف الطلبات والاشتراكات والعقود والتقييمات والمستخدمين</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">فتح القسم <i class="fa-solid fa-arrow-left mr-1"></i></span></button>
+<a href="index.html" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-globe"></i></span><b class="block text-navy-900 text-lg">واجهة الموقع</b><span class="block text-slate-500 text-sm mt-2">العودة إلى صفحة منصة رأي الرئيسية</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">زيارة الموقع <i class="fa-solid fa-arrow-left mr-1"></i></span></a>
    </div>
    <p class="text-xs text-slate-500 mt-6 text-center">تستخدم لوحة الإدارة نفس هوية منصة رأي واتصال Supabase الموجود في الموقع.</p>
   </div>
@@ -3879,5 +3880,253 @@ html.dark #home{--seam:#161412}
 })();
 </script>
 
+<style id="am-style">
+/* ===== إدارة البيانات (تحكم كامل) ===== */
+.am-overlay { position:fixed; inset:0; z-index:95; display:none; align-items:flex-start; justify-content:center; padding:16px; background:rgba(11,11,11,.82); backdrop-filter:blur(4px); overflow-y:auto; }
+.am-overlay.open { display:flex; }
+.am-overlay.am-top { z-index:97; align-items:center; }
+.am-box { width:100%; max-width:1100px; background:#FFFDF8; color:#17140f; border:1px solid rgba(174,141,90,.45); border-radius:22px; padding:20px; box-shadow:0 25px 70px rgba(0,0,0,.5); font-family:Tajawal,sans-serif; }
+.am-box.sm { max-width:620px; }
+html.dark .am-box { background:#1F1D1A; color:#F3EEE3; border-color:#514633; }
+.am-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.am-head h3 { font:900 20px Cairo,sans-serif; margin:0; }
+.am-btn { padding:8px 14px; border-radius:11px; font:700 13px Cairo,sans-serif; cursor:pointer; border:1px solid rgba(174,141,90,.55); background:transparent; color:inherit; }
+.am-btn:hover { background:rgba(174,141,90,.15); }
+.am-btn.gold { background:linear-gradient(to left,#AE8D5A,#DCC9A3); color:#0B0B0B; border:0; }
+.am-btn.red { background:#b3261e; color:#fff; border:0; }
+.am-btn.green { background:#0f8a55; color:#fff; border:0; }
+.am-btn:disabled { opacity:.5; cursor:not-allowed; }
+.am-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.am-tab { padding:8px 14px; border-radius:999px; font:700 13px Cairo,sans-serif; cursor:pointer; border:1px solid rgba(174,141,90,.45); background:transparent; color:inherit; }
+.am-tab.on { background:#141414; color:#DCC9A3; border-color:#141414; }
+html.dark .am-tab.on { background:#AE8D5A; color:#0B0B0B; border-color:#AE8D5A; }
+.am-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+.am-search { flex:1; min-width:180px; padding:10px 14px; border-radius:12px; border:1px solid rgba(174,141,90,.5); background:rgba(174,141,90,.08); color:inherit; font:inherit; outline:none; }
+html.dark .am-search { background:#161412; color:#F3EEE3; }
+.am-state { font-size:13px; opacity:.75; margin:6px 0 10px; }
+.am-warn { padding:10px 14px; border-radius:12px; background:rgba(179,38,30,.12); border:1px solid rgba(179,38,30,.45); font-size:13px; line-height:1.9; margin-bottom:10px; }
+.am-ok { padding:6px 12px; border-radius:12px; background:rgba(15,138,85,.12); border:1px solid rgba(15,138,85,.4); font-size:12px; margin-bottom:10px; display:inline-block; }
+.am-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:12px; }
+.am-card { border:1px solid rgba(174,141,90,.4); border-radius:16px; padding:14px; background:rgba(255,255,255,.55); display:flex; flex-direction:column; gap:4px; }
+html.dark .am-card { background:#161412; }
+.am-card .row { font-size:13px; line-height:1.8; display:flex; gap:6px; }
+.am-card .row b { flex:none; min-width:74px; color:#8C6F42; font-family:Cairo,sans-serif; }
+html.dark .am-card .row b { color:#C9AD7A; }
+.am-card .row span { word-break:break-word; min-width:0; }
+.am-card .acts { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center; }
+.am-pill { display:inline-block; padding:1px 10px; border-radius:999px; font-size:12px; font-weight:800; background:rgba(174,141,90,.2); }
+.am-sel { padding:6px 8px; border-radius:10px; border:1px solid rgba(174,141,90,.5); background:transparent; color:inherit; font:inherit; font-size:12px; }
+html.dark .am-sel { background:#161412; }
+.am-form { display:grid; gap:10px; }
+.am-field label { display:block; font:800 12px Cairo,sans-serif; margin-bottom:3px; color:#8C6F42; }
+html.dark .am-field label { color:#C9AD7A; }
+.am-field input, .am-field textarea, .am-field select { width:100%; padding:9px 12px; border-radius:11px; border:1px solid rgba(174,141,90,.5); background:rgba(174,141,90,.08); color:inherit; font:inherit; font-size:13.5px; outline:none; }
+html.dark .am-field input, html.dark .am-field textarea, html.dark .am-field select { background:#161412; color:#F3EEE3; }
+.am-field input[readonly] { opacity:.6; }
+.am-field textarea { min-height:90px; font-family:monospace; direction:ltr; text-align:left; }
+.am-err { color:#b3261e; font-weight:700; font-size:13px; margin-top:8px; }
+html.dark .am-err { color:#f5b5a8; }
+</style>
+<div id="am-modal" class="am-overlay" role="dialog" aria-modal="true" aria-label="إدارة البيانات">
+  <div class="am-box">
+    <div class="am-head"><h3><i class="fa-solid fa-sliders"></i> إدارة البيانات — تحكم كامل</h3><button type="button" id="am-close" class="am-btn">إغلاق</button></div>
+    <div id="am-server" class="hidden"></div>
+    <div id="am-tabs" class="am-tabs"></div>
+    <div class="am-bar"><input id="am-search" class="am-search" type="search" placeholder="بحث في كل الحقول..."><button type="button" id="am-refresh" class="am-btn"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
+    <p id="am-state" class="am-state"></p>
+    <div id="am-list" class="am-list"></div>
+  </div>
+</div>
+<div id="am-editor" class="am-overlay am-top" role="dialog" aria-modal="true" aria-label="تعديل سجل">
+  <div class="am-box sm">
+    <div class="am-head"><h3 id="am-editor-title">تعديل سجل</h3><button type="button" id="am-editor-close" class="am-btn">إلغاء</button></div>
+    <form id="am-form" class="am-form"></form>
+    <p id="am-editor-err" class="am-err hidden"></p>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" id="am-save" class="am-btn gold">حفظ التعديلات</button><button type="button" id="am-delete" class="am-btn red">حذف السجل</button></div>
+  </div>
+</div>
+<script>
+(function () {
+    const $ = id => document.getElementById(id);
+    const AR_STATUS = { pending: 'قيد المراجعة', accepted: 'مقبول', rejected: 'مرفوض', sent: 'مرسل', signed: 'موقّع', cancelled: 'ملغي', expired: 'منتهي' };
+    const fmt = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleString('ar-SA-u-ca-gregory-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }); };
+    const TABLES = [
+        { key: 'requests', label: 'الطلبات', statuses: ['pending', 'accepted', 'rejected'],
+          sum: r => [['رقم الطلب', r.ref], ['الخدمة', [r.service, r.service_type].filter(Boolean).join(' - ')], ['الاسم', r.name], ['الجوال', r.phone], ['الملاحظات', r.notes], ['الحالة', AR_STATUS[r.status] || r.status], ['التاريخ', fmt(r.created_at)]] },
+        { key: 'subscriptions', label: 'الاشتراكات', statuses: ['pending', 'accepted', 'rejected'],
+          sum: r => [['الباقة', r.plan], ['الاسم', r.customer_name], ['الجوال', r.phone], ['الموقع', r.location], ['الحالة', AR_STATUS[r.status] || r.status], ['التاريخ', fmt(r.created_at)], ['ينتهي', fmt(r.expires_at)]] },
+        { key: 'contracts', label: 'العقود', statuses: ['sent', 'signed', 'rejected', 'cancelled'],
+          sum: r => [['رقم العقد', r.ref], ['العميل', r.client && r.client.name], ['الجوال', r.client && r.client.phone], ['الموقع', r.client && r.client.siteName], ['الحالة', AR_STATUS[r.status] || r.status], ['التاريخ', fmt(r.created_at)]] },
+        { key: 'reviews', label: 'التقييمات', statuses: null,
+          sum: r => [['النجوم', r.rating], ['التعليق', r.comment], ['الاسم', r.name], ['التاريخ', fmt(r.created_at)]] },
+        { key: 'users', label: 'المستخدمون', users: true }
+    ];
+    let tab = TABLES[0], rows = [], editing = null;
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const pkOf = r => (r.id !== undefined ? 'id' : r.ref !== undefined ? 'ref' : Object.keys(r)[0]);
+    const open = id => $(id).classList.add('open'), close = id => $(id).classList.remove('open');
+    function errMsg(e) {
+        const m = (e && e.message) || String(e);
+        if (/not authorized/i.test(m)) return 'غير مصرح: حسابك غير مسجّل كمسؤول على الخادم. نفّذ ملف admin_full_access.sql.';
+        if (/Could not find the function|does not exist|schema cache/i.test(m)) return 'الدوال غير موجودة في Supabase. نفّذ ملف admin_full_access.sql أولاً.';
+        return m;
+    }
+
+    async function checkServer() {
+        const box = $('am-server'); box.className = ''; box.replaceChildren();
+        const { data, error } = await sb.rpc('is_admin');
+        if (error || data !== true) {
+            box.className = 'am-warn';
+            box.textContent = 'صلاحيات الخادم غير مفعّلة لحسابك. نفّذ ملف admin_full_access.sql في Supabase (SQL Editor) ثم حدّث الصفحة. ' + (error ? '(' + errMsg(error) + ')' : '');
+            return false;
+        }
+        box.className = 'am-ok'; box.textContent = '✔ تم التحقق من صلاحيات المسؤول على الخادم';
+        return true;
+    }
+
+    function buildTabs() {
+        const t = $('am-tabs'); t.replaceChildren();
+        TABLES.forEach(x => {
+            const b = el('button', 'am-tab' + (x === tab ? ' on' : ''), x.label); b.type = 'button';
+            b.addEventListener('click', () => { tab = x; $('am-search').value = ''; buildTabs(); load(); });
+            t.append(b);
+        });
+    }
+
+    async function load() {
+        const state = $('am-state'), list = $('am-list');
+        list.replaceChildren(); state.textContent = 'جاري التحميل...'; rows = [];
+        const res = tab.users ? await sb.rpc('admin_list_users') : await sb.rpc('admin_list_rows', { tbl: tab.key, lim: 2000 });
+        if (res.error) { console.error(res.error); state.textContent = 'تعذر التحميل: ' + errMsg(res.error); return; }
+        rows = Array.isArray(res.data) ? res.data : [];
+        render();
+    }
+
+    function render() {
+        const list = $('am-list'), q = $('am-search').value.trim().toLowerCase();
+        list.replaceChildren();
+        const shown = rows.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
+        $('am-state').textContent = `${tab.label}: ${shown.length}${shown.length !== rows.length ? ' من ' + rows.length : ''}`;
+        shown.forEach(r => list.append(tab.users ? userCard(r) : rowCard(r)));
+    }
+
+    function rowCard(r) {
+        const c = el('div', 'am-card');
+        tab.sum(r).forEach(([k, v]) => { if (v === undefined || v === null || v === '') return; const row = el('div', 'row'); row.append(el('b', '', k + ':'), el('span', '', String(v))); c.append(row); });
+        const acts = el('div', 'acts');
+        if (tab.statuses && r.status !== undefined) {
+            const sel = el('select', 'am-sel'); sel.setAttribute('aria-label', 'تغيير الحالة');
+            const opts = tab.statuses.includes(r.status) ? tab.statuses : [r.status, ...tab.statuses];
+            opts.forEach(s => { const o = el('option', '', AR_STATUS[s] || s); o.value = s; if (s === r.status) o.selected = true; sel.append(o); });
+            sel.addEventListener('change', () => setStatus(r, sel.value, sel));
+            acts.append(sel);
+        }
+        const edit = el('button', 'am-btn gold', 'تعديل'); edit.type = 'button'; edit.addEventListener('click', () => openEditor(r));
+        const del = el('button', 'am-btn red', 'حذف'); del.type = 'button'; del.addEventListener('click', () => removeRow(r));
+        acts.append(edit, del); c.append(acts);
+        return c;
+    }
+
+    function userCard(u) {
+        const c = el('div', 'am-card');
+        [['الاسم', u.name], ['البريد', u.email], ['الجوال', u.phone], ['التسجيل', fmt(u.created_at)], ['آخر دخول', fmt(u.last_sign_in_at)], ['الحساب', u.confirmed ? 'مؤكد' : 'غير مؤكد']].forEach(([k, v]) => { if (!v) return; const row = el('div', 'row'); row.append(el('b', '', k + ':'), el('span', '', String(v))); c.append(row); });
+        const acts = el('div', 'acts');
+        if (u.is_admin) acts.append(el('span', 'am-pill', 'مسؤول'));
+        else { const d = el('button', 'am-btn red', 'حذف المستخدم'); d.type = 'button'; d.addEventListener('click', () => removeUser(u)); acts.append(d); }
+        c.append(acts); return c;
+    }
+
+    async function setStatus(r, status, sel) {
+        sel.disabled = true;
+        let error;
+        if (tab.key === 'subscriptions' && r.status === 'pending' && (status === 'accepted' || status === 'rejected')) {
+            ({ error } = await sb.rpc(status === 'accepted' ? 'accept_subscription' : 'reject_subscription', { subscription_id: r.id }));
+        } else {
+            ({ error } = await sb.rpc('admin_update_row', { tbl: tab.key, pk: pkOf(r), pk_val: String(r[pkOf(r)]), patch: { status } }));
+        }
+        if (error) { alert('تعذر تغيير الحالة: ' + errMsg(error)); sel.disabled = false; return load(); }
+        load();
+    }
+
+    async function removeRow(r) {
+        if (!confirm('حذف هذا السجل نهائياً؟ لا يمكن التراجع.')) return;
+        const pk = pkOf(r);
+        const { data, error } = await sb.rpc('admin_delete_row', { tbl: tab.key, pk, pk_val: String(r[pk]) });
+        if (error || data !== true) { alert('تعذر الحذف: ' + (error ? errMsg(error) : 'السجل غير موجود')); return; }
+        close('am-editor'); load();
+    }
+
+    async function removeUser(u) {
+        if (!confirm('حذف حساب ' + (u.email || u.name || '') + ' وكل بياناته المرتبطة نهائياً؟')) return;
+        const { data, error } = await sb.rpc('admin_delete_user', { uid: u.id });
+        if (error || data !== true) { alert('تعذر حذف المستخدم: ' + (error ? errMsg(error) : '')); return; }
+        load();
+    }
+
+    // ===== المحرر =====
+    const LOCKED = ['id', 'created_at'];
+    function openEditor(r) {
+        editing = r; const pk = pkOf(r);
+        $('am-editor-title').textContent = 'تعديل: ' + tab.label;
+        $('am-editor-err').classList.add('hidden');
+        const form = $('am-form'); form.replaceChildren();
+        Object.keys(r).forEach(k => {
+            const v = r[k], wrap = el('div', 'am-field'), lab = el('label', '', k); lab.htmlFor = 'amf-' + k;
+            let inp;
+            if (v !== null && typeof v === 'object') { inp = el('textarea'); inp.value = JSON.stringify(v, null, 2); }
+            else if (typeof v === 'boolean') { inp = el('select'); ['true', 'false'].forEach(o => { const op = el('option', '', o); op.value = o; inp.append(op); }); inp.value = String(v); }
+            else if (typeof v === 'string' && (v.length > 70 || v.includes('\n'))) { inp = el('textarea'); inp.style.direction = 'rtl'; inp.style.textAlign = 'right'; inp.style.fontFamily = 'inherit'; inp.value = v; }
+            else { inp = el('input'); inp.type = typeof v === 'number' ? 'number' : 'text'; inp.step = 'any'; inp.value = v == null ? '' : v; }
+            inp.id = 'amf-' + k; inp.dataset.k = k;
+            if (k === pk || LOCKED.includes(k)) inp.readOnly = true;
+            wrap.append(lab, inp); form.append(wrap);
+        });
+        open('am-editor');
+    }
+
+    function collectPatch() {
+        const r = editing, patch = {};
+        for (const inp of $('am-form').querySelectorAll('[data-k]')) {
+            const k = inp.dataset.k; if (inp.readOnly) continue;
+            const old = r[k]; let val = inp.value;
+            if (old !== null && typeof old === 'object') { try { val = JSON.parse(val); } catch (e) { throw new Error('الحقل ' + k + ': صيغة JSON غير صحيحة'); } }
+            else if (typeof old === 'number') { if (val.trim() === '') val = null; else { val = Number(val); if (Number.isNaN(val)) throw new Error('الحقل ' + k + ': رقم غير صحيح'); } }
+            else if (typeof old === 'boolean') val = val === 'true';
+            else if (old === null) { if (val === '') val = null; }
+            if (JSON.stringify(val) !== JSON.stringify(old)) patch[k] = val;
+        }
+        return patch;
+    }
+
+    async function save() {
+        const err = $('am-editor-err'); err.classList.add('hidden');
+        let patch;
+        try { patch = collectPatch(); } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); return; }
+        if (!Object.keys(patch).length) { err.textContent = 'لم تغيّر أي حقل.'; err.classList.remove('hidden'); return; }
+        const pk = pkOf(editing), btn = $('am-save'); btn.disabled = true;
+        const { data, error } = await sb.rpc('admin_update_row', { tbl: tab.key, pk, pk_val: String(editing[pk]), patch });
+        btn.disabled = false;
+        if (error || !data) { err.textContent = 'تعذر الحفظ: ' + (error ? errMsg(error) : 'السجل غير موجود'); err.classList.remove('hidden'); return; }
+        close('am-editor'); load();
+    }
+
+    async function openManager() {
+        if (typeof isAdmin === 'function' && !isAdmin()) { alert('هذه الصفحة مخصصة للمسؤول فقط.'); return; }
+        open('am-modal'); buildTabs();
+        $('am-state').textContent = 'جاري التحقق من الصلاحيات...';
+        if (await checkServer()) load(); else $('am-state').textContent = '';
+    }
+
+    $('admin-open-manager')?.addEventListener('click', openManager);
+    $('am-close').addEventListener('click', () => close('am-modal'));
+    $('am-refresh').addEventListener('click', load);
+    $('am-search').addEventListener('input', render);
+    $('am-editor-close').addEventListener('click', () => close('am-editor'));
+    $('am-save').addEventListener('click', save);
+    $('am-delete').addEventListener('click', () => editing && removeRow(editing));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('am-editor').classList.contains('open')) close('am-editor'); else close('am-modal'); } });
+})();
+</script>
 </body>
 </html>
