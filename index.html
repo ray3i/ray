@@ -893,10 +893,17 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
                             <button type="button" id="contract-open" class="ctr-btn"><i class="fa-solid fa-file-contract"></i><span>عرض العقد</span></button>
                         </div></div>
                         <div class="pk-slide"><div class="ct-card ct-main">
+                            <i class="fa-solid fa-calendar-check ct-ic" aria-hidden="true"></i>
+                            <span class="ctr-chip"><i class="fa-solid fa-file-signature"></i> العقود الإلكترونية</span>
+                            <h2 class="ct-h">عقد شهري — تحديث أسبوعي</h2>
+                            <p class="ct-p">تحديث حسابك أسبوعياً على منصة الموارد البشرية وجدارات وحافز بعقد شهري مبسّط وتوقيع إلكتروني.</p>
+                            <button type="button" id="contract-monthly-open" class="ctr-btn"><i class="fa-solid fa-file-contract"></i><span>عرض العقد</span></button>
+                        </div></div>
+                        <div class="pk-slide"><div class="ct-card ct-main">
                             <i class="fa-solid fa-stamp ct-ic" aria-hidden="true"></i>
                             <span class="ctr-chip"><i class="fa-solid fa-signature"></i> العقود الموقعة</span>
                             <h2 class="ct-h">عقودي الموقعة</h2>
-                            <p class="ct-p">العقود التي اعتمدها مكتب رأي: اعرض العقد وتابع المدة المتبقية وقدّم طلب التجديد.</p>
+                            <p class="ct-p">العقود التي اعتمدها مكتب رأي والعقود المرسلة إليك لقبولها أو رفضها، مع المدة المتبقية وطلب التجديد.</p>
                             <p id="signed-contracts-hint" class="ct-p" style="font-weight:700;color:#DCC9A3"></p>
                             <button type="button" id="signed-contracts-open" class="ctr-btn"><i class="fa-solid fa-folder-open"></i><span>عرض عقودي الموقعة</span></button>
                         </div></div>
@@ -917,7 +924,7 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
                     </div>
                     <button type="button" class="pk-arrow pk-next" aria-label="التالي"><i class="fa-solid fa-chevron-left"></i></button>
                 </div>
-                <div class="pk-dots"><span></span><span></span><span></span><span></span></div>
+                <div class="pk-dots"><span></span><span></span><span></span><span></span><span></span></div>
             </div>
         </div>
     </section>
@@ -3028,6 +3035,19 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
                     return;
                 }
                 list.replaceChildren(...items.map(i => {
+                    if (i.kind === 'contract') {
+                        const cc = document.createElement('div');
+                        cc.style.cssText = 'border:1px solid #C9AD7A;background:rgba(201,173,122,.14);border-radius:1rem;padding:.75rem;cursor:pointer';
+                        cc.className = 'text-sm';
+                        const hh = document.createElement('p'); hh.className = 'font-bold text-navy-900';
+                        hh.textContent = '📄 وصلك عقد جديد من مكتب رأي' + (i.read ? '' : '  • جديد');
+                        const pp = document.createElement('p'); pp.className = 'text-slate-600 mt-1';
+                        pp.textContent = `${i.service} — رقم ${i.ref}. اضغط لفتحه وقبوله أو رفضه.`;
+                        const tt = document.createElement('p'); tt.className = 'text-xs text-slate-500 mt-1'; tt.textContent = formatDate(i.at);
+                        cc.append(hh, pp, tt);
+                        cc.addEventListener('click', () => { closeNotif(); if (window.rayOpenContract) window.rayOpenContract(i.ref); });
+                        return cc;
+                    }
                     const c = document.createElement('div');
                     c.className = 'rounded-2xl border border-skybrand-200 bg-skybrand-50/70 p-3 text-sm';
                     const h = document.createElement('p');
@@ -3070,24 +3090,32 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
                 openNotif();
             });
 
-            // ---- فحص الطلبات المقبولة ----
+            // ---- فحص الطلبات المقبولة + العقود المرسلة من المكتب ----
+            const offerTitle = c => (c && c.type === 'monthly') ? 'عقد شهري — تحديث أسبوعي' : ('عقد تطوير موقع إلكتروني' + (c && c.site_name ? ' — ' + c.site_name : ''));
             async function sync() {
                 if (!currentUser || busy) { paintBadge(); return; }
                 busy = true;
                 const uid = currentUser.id;
                 try {
-                    const { data, error } = await sb.from('requests')
-                        .select('ref, service, service_type, status')
-                        .eq('user_id', uid).in('status', ['accepted', 'rejected']);
-                    if (error || currentUser?.id !== uid) return;
+                    const [rq, ct] = await Promise.all([
+                        sb.from('requests').select('ref, service, service_type, status').eq('user_id', uid).in('status', ['accepted', 'rejected']),
+                        sb.from('contracts').select('id, ref, status, client').eq('user_id', uid).eq('status', 'offered')
+                    ]);
+                    if (currentUser?.id !== uid) return;
+                    const data = rq.error ? [] : (rq.data || []), offers = ct.error ? [] : (ct.data || []);
                     const st = store.load(uid) || { known: [], items: [] };
                     // نسجل كل انتقال لحالة نهائية مرة واحدة لكل طلب.
                     const fresh = data.filter(r => !st.known.includes(`${r.ref}:${r.status}`));
-                    if (!fresh.length) { paintBadge(); return; }
+                    const freshOffers = offers.filter(r => !st.known.includes(`contract:${r.ref}:offered`));
+                    if (!fresh.length && !freshOffers.length) { paintBadge(); return; }
                     const open = notifModal.classList.contains('flex');
                     fresh.forEach(r => {
                         st.known.push(`${r.ref}:${r.status}`);
                         st.items.unshift({ ref: r.ref, status: r.status, service: r.service_type ? `${r.service} - ${r.service_type}` : r.service, at: Date.now(), read: open });
+                    });
+                    freshOffers.forEach(r => {
+                        st.known.push(`contract:${r.ref}:offered`);
+                        st.items.unshift({ kind: 'contract', ref: r.ref, status: 'offered', service: offerTitle(r.client), at: Date.now(), read: open });
                     });
                     st.items = st.items.slice(0, 30);
                     st.known = st.known.slice(-200);
@@ -3097,10 +3125,12 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
                     if (fresh.length === 1) {
                         const r = fresh[0];
                         toast(r.status === 'rejected' ? 'تم رفض الطلب' : 'تم قبول الطلب ✅', `${r.status === 'rejected' ? 'نأسف، تم رفض' : 'تم قبول'} طلبك رقم ${r.ref}`);
-                    } else {
+                    } else if (fresh.length) {
                         if (rejected.length) toast('تنبيه: تم رفض طلب', `تم رفض ${rejected.length} من طلباتك`);
                         if (accepted.length) toast('تم قبول الطلبات ✅', `تم قبول ${accepted.length} من طلباتك`);
                     }
+                    if (freshOffers.length === 1) toast('وصلك عقد جديد 📄', `أرسل لك مكتب رأي العقد رقم ${freshOffers[0].ref}، افتحه للقبول أو الرفض`);
+                    else if (freshOffers.length) toast('وصلتك عقود جديدة 📄', `أرسل لك مكتب رأي ${freshOffers.length} عقود بانتظار قرارك`);
                     paintBadge();
                     if (document.getElementById('orders-modal')?.classList.contains('flex')) loadRequests();
                     if (open) renderBox();
@@ -3116,6 +3146,8 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
                 if (!uid) return;
                 channel = sb.channel('requests-' + uid)
                     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'requests', filter: 'user_id=eq.' + uid }, () => sync())
+                    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'contracts', filter: 'user_id=eq.' + uid }, () => sync())
+                    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'contracts', filter: 'user_id=eq.' + uid }, () => sync())
                     .subscribe();
             }
             function tick() { listen(); paintBadge(); if (!document.hidden) sync(); }
@@ -3175,50 +3207,9 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
             }, 420);
         }, true);
     </script>
-    <!-- ==================== موسيقى الترحيب + اهتزاز عند الضغط على الخدمة ==================== -->
+    <!-- ==================== اهتزاز عند الضغط على الخدمة ==================== -->
     <script>
         (function () {
-            // ---- موسيقى هادئة مولّدة بالكود (بدون ملفات صوت) ----
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) {
-                let ctx = null, played = false;
-                try { ctx = new AC(); } catch (e) {}
-                const play = () => {
-                    if (!ctx || played) return;
-                    played = true;
-                    const t0 = ctx.currentTime + 0.05;
-                    const master = ctx.createGain();
-                    master.gain.setValueAtTime(0.0001, t0);
-                    master.gain.exponentialRampToValueAtTime(0.09, t0 + 0.4);
-                    master.gain.setValueAtTime(0.09, t0 + 2.8);
-                    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.5);
-                    master.connect(ctx.destination);
-                    // نغمات صاعدة ناعمة (سلّم خماسي) ثم وتر ختامي
-                    const notes = [[523.25, 0.2], [659.25, 0.6], [783.99, 1.0], [880.0, 1.4], [1046.5, 1.8], [659.25, 2.2], [783.99, 2.2], [1046.5, 2.2]];
-                    notes.forEach(([freq, at]) => {
-                        [[freq, 'triangle', 0.5], [freq * 2, 'sine', 0.12]].forEach(([f, type, vol]) => {
-                            const o = ctx.createOscillator(), g = ctx.createGain();
-                            o.type = type; o.frequency.value = f;
-                            g.gain.setValueAtTime(0.0001, t0 + at);
-                            g.gain.exponentialRampToValueAtTime(vol, t0 + at + 0.04);
-                            g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 1.3);
-                            o.connect(g); g.connect(master);
-                            o.start(t0 + at); o.stop(t0 + at + 1.4);
-                        });
-                    });
-                };
-                // المتصفحات تمنع الصوت التلقائي أحياناً: إن كان مسموحاً يعزف فوراً، وإلا عند أول لمسة
-                if (ctx && ctx.state === 'running') play();
-                else if (ctx) {
-                    const events = ['pointerdown', 'touchstart', 'keydown', 'click'];
-                    const unlock = () => {
-                        events.forEach(n => window.removeEventListener(n, unlock, true));
-                        ctx.resume().then(play).catch(() => {});
-                    };
-                    events.forEach(n => window.addEventListener(n, unlock, true));
-                }
-            }
-
             // ---- اهتزاز خفيف عند الضغط على الخدمة ----
             const container = document.getElementById('services-container');
             if (container) {
@@ -3412,7 +3403,7 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
         const PROVIDER = { name: 'مكتب رأي', rep: 'صالح الشريف', addr: 'حائل، المملكة العربية السعودية', phone: '0552300605', email: 'raycn3ii@gmail.com', cr: '', bank: '', iban: '' };
         const $ = id => document.getElementById(id);
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const STATUS = { sent: 'مرسل · بانتظار اعتماد المكتب', signed: 'موقّع ومعتمد ✅', rejected: 'مرفوض ❌', cancelled: 'ملغي' };
+        const STATUS = { offered: 'مرسل إليك · بانتظار قرارك', sent: 'مرسل · بانتظار اعتماد المكتب', signed: 'موقّع ومعتمد ✅', rejected: 'مرفوض ❌', cancelled: 'ملغي' };
         const logo = () => document.querySelector('#navbar img')?.src || '';
         const nf = n => Number.isFinite(n) ? n.toLocaleString('en-US') : '';
         const fdate = v => new Date(v).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -3427,6 +3418,9 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
                 ? `<textarea class="cf cf-block" name="${k}" rows="2" placeholder="${esc(ph)}"${opt ? '' : ' required'}>${esc(v[k])}</textarea>`
                 : `<div class="cv-block">${esc(v[k]) || '—'}</div>`;
             const fld = (l, k, ph, o, cls) => `<label class="cp-fld ${cls || ''}"><span>${l}</span>${I(k, ph, '100%', o)}</label>`;
+            const sigName = (m.offer && ed)
+                ? '<small style="color:#8a7a55">يُعتمد توقيع العميل إلكترونياً عند قبوله العقد</small>'
+                : I('sig_name', 'اكتب اسمك الكامل للتوقيع', '100%');
             const d = m.date ? new Date(m.date) : new Date();
             const dayN = d.toLocaleDateString('ar-SA', { weekday: 'long' });
             const dateS = fdate(d);
@@ -3446,6 +3440,66 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
             const stamp = m.status === 'signed'
                 ? `<div class="cp-stamp"><i class="fa-solid fa-circle-check"></i> معتمد ومختوم إلكترونياً<br>${P.name}<br><small>${m.signed_at ? fdate(m.signed_at) : ''}</small></div>` : '';
             const iban = P.iban ? `الآيبان: <b dir="ltr">${esc(P.iban)}</b>${P.bank ? '، لدى بنك ' + esc(P.bank) : ''}` : 'الحساب البنكي المعتمد للطرف الأول الموضّح في الفاتورة الرسمية الصادرة عن كل دفعة';
+
+            if (v.type === 'monthly') {
+                const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+                const upd = ed
+                    ? `<select class="cf" name="upd_day" required><option value="">اختر اليوم</option>${days.map(x => `<option${v.upd_day === x ? ' selected' : ''}>${x}</option>`).join('')}</select>`
+                    : `<b class="cv">${esc(v.upd_day) || '—'}</b>`;
+                const hid = ed ? '<input type="hidden" name="type" value="monthly">' : '';
+                return `
+<div class="contract-paper">
+  <div class="cp-head">
+    <div class="cp-brand"><img src="${logo()}" alt="${P.name}"><div><div class="cp-office">${P.name}</div><div class="cp-sub">للخدمات الإلكترونية والمعاملات الرقمية · حائل</div></div></div>
+    <div class="cp-meta"><div>رقم العقد: <b dir="ltr">${m.ref ? esc(m.ref) : 'يُولَّد عند الإرسال'}</b></div><div>التاريخ: <b>${dateS}</b></div></div>
+  </div>
+  ${hid}
+  <h2 class="cp-title">عقد تعاقد شهري — تحديث أسبوعي</h2>
+  ${h('أولاً: الأطراف')}
+  <p>أُبرم هذا العقد في يوم <b>${dayN}</b> الموافق <b>${dateS}</b> في مدينة ${I('city', 'المدينة', '9rem')}، المملكة العربية السعودية، بين كل من:</p>
+  <table class="cp-table">
+    <tr><th>الطرف</th><th>البيانات</th></tr>
+    <tr><td class="lbl">الطرف الأول (مقدّم الخدمة)</td><td><b>${P.name}</b> · يمثله: ${P.rep}${P.cr ? ' · السجل/الترخيص: ' + esc(P.cr) : ''}<br>العنوان: ${P.addr} · الجوال: <span dir="ltr">${P.phone}</span> · البريد الإلكتروني: ${P.email}</td></tr>
+    <tr><td class="lbl">الطرف الثاني (العميل)</td><td><div class="cp-fields">
+      ${fld('الاسم الكامل', 'c_name', 'الاسم كما في الهوية')}
+      ${fld('رقم الهوية', 'c_id', 'أدخل الرقم')}
+      ${fld('العنوان', 'c_addr', 'المدينة، الحي')}
+      ${fld('الجوال', 'c_phone', '05xxxxxxxx')}
+      ${fld('البريد الإلكتروني', 'c_email', 'name@example.com')}
+    </div></td></tr>
+  </table>
+
+  ${h('ثانياً: موضوع العقد ومدته')}
+  ${art(1, 'موضوع العقد', 'يتعاقد الطرف الثاني مع الطرف الأول على تحديث حسابه أسبوعياً على المنصات التالية:' + ol(['منصة الموارد البشرية.', 'منصة جدارات.', 'منصة حافز.']))}
+  ${art(2, 'التحديث الأسبوعي', `يقوم الطرف الأول مرة واحدة كل أسبوع، في يوم ${upd} (أو أقرب يوم عمل)، بما يلي:` + ol([
+      'مراجعة حالة الحساب في كل منصة وتحديث البيانات الشخصية والمؤهلات والخبرات متى لزم.',
+      'متابعة الطلبات والإشعارات والفرص الوظيفية المتاحة، والتقديم عليها بعد موافقة الطرف الثاني.',
+      'إبلاغ الطرف الثاني بأي مستجد أو إجراء مطلوب منه.']))}
+  ${art(3, 'المدة', 'مدة العقد شهر ميلادي واحد تبدأ من تاريخ اعتماد الطرف الأول للعقد، ويُجدَّد بطلب من الطرف الثاني قبل انتهائه بثلاثة أيام واعتماد الطرف الأول.')}
+
+  ${h('ثالثاً: المقابل والسداد')}
+  ${art(4, 'المقابل', `مقابل الخدمة مبلغ قدره ${I('fee', 'المبلغ', '7rem', { t: 'number' })} ريال سعودي شهرياً (فقط ${I('fee_words', 'المبلغ كتابةً', '12rem')} ريال سعودي لا غير)، ${vat} ضريبة القيمة المضافة إن وجبت.`)}
+  ${art(5, 'السداد', `يُسدد المقابل مقدماً قبل بدء كل شهر بالتحويل البنكي؛ ${iban}، وتُصدر فاتورة عن كل دفعة.`)}
+
+  ${h('رابعاً: الالتزامات')}
+  ${art(6, 'الدخول إلى الحسابات', 'لا يطلب الطرف الأول كلمات المرور. يتم العمل بتفويض رسمي من الطرف الثاني أو برمز تحقق مؤقت يرسله عند الحاجة فقط، ولا يحتفظ به ولا يستخدمه لغير هذا العقد.')}
+  ${art(7, 'التزامات الطرف الأول', ol(['تنفيذ التحديث الأسبوعي في موعده بدقة ومهنية.', 'إبلاغ الطرف الثاني بنتيجة كل تحديث ولو عبر الواتساب.', 'المحافظة على سرية بياناته وعدم استخدامها لغير هذا العقد.']))}
+  ${art(8, 'التزامات الطرف الثاني', ol(['تقديم بيانات ومستندات صحيحة وكاملة وتحديثها عند تغيّرها، وهو المسؤول عن صحتها.', 'الرد على رموز التحقق والإشعارات في وقتها.', 'سداد المقابل في موعده، والالتزام بشروط المنصات وأنظمتها.']))}
+  ${art(9, 'عدم الضمان', 'لا يضمن الطرف الأول قبول أي طلب أو استحقاق دعم أو الحصول على وظيفة، فالقرار للجهات المختصة، ولا يُسأل عن تأخر المنصات أو تعطلها أو تغيّر شروطها.')}
+
+  ${h('خامساً: أحكام عامة والتوقيع')}
+  ${art(10, 'الإنهاء والاسترجاع', 'لأي طرف عدم التجديد بإشعار كتابي قبل نهاية الشهر. وللطرف الأول إيقاف الخدمة إذا تأخر السداد أكثر من 3 أيام أو ثبت أن البيانات المقدمة غير صحيحة. ولا يُسترد المقابل بعد بدء التنفيذ في الشهر، ويُسترد كاملاً إذا لم يُنفَّذ أي تحديث لسبب من الطرف الأول.')}
+  ${art(11, 'النظام الواجب التطبيق وحل النزاعات', `يخضع هذا العقد لأنظمة المملكة العربية السعودية، ويُحل أي خلاف ودياً خلال 15 يوماً من إخطار أحد الطرفين الآخر، فإن تعذر ذلك فالمحاكم المختصة في مدينة <b>${esc(v.city) || '........'}</b> هي المختصة.`)}
+  ${art(12, 'التوقيع الإلكتروني', 'يُقرّ الطرفان بأن كتابة الطرف الثاني اسمه في خانة التوقيع وإرساله العقد يُعدّ توقيعاً إلكترونياً منه، وأن اعتماد مكتب رأي للعقد في المنصة يُعدّ توقيعاً إلكترونياً منه، ولهما حجية التوقيع الخطي وفق نظام التعاملات الإلكترونية السعودي. ويسري العقد من تاريخ اعتماد الطرف الأول.')}
+
+  ${h('التوقيع')}
+  <table class="cp-table cp-sig"><tr><th></th><th>الطرف الأول (مقدّم الخدمة)</th><th>الطرف الثاني (العميل)</th></tr>
+    <tr><td class="lbl">الاسم</td><td><b>${P.name}</b> — ${P.rep}</td><td>${sigName}</td></tr>
+    <tr><td class="lbl">التوقيع</td><td>${stamp}</td><td>${v.sig_name ? `<span class="cp-sigline">${esc(v.sig_name)}</span>` : (ed ? '<small style="color:#8a7a55">يُعتمد توقيعك باسمك المكتوب أعلاه</small>' : '')}</td></tr>
+    <tr><td class="lbl">التاريخ</td><td>${m.signed_at ? fdate(m.signed_at) : ''}</td><td>${dateS}</td></tr></table>
+  <div class="cp-foot">${P.name} · ${P.addr} · <span dir="ltr">+966 ${P.phone.replace(/^0/, '')}</span> · ${P.email}</div>
+</div>`;
+            }
 
             return `
 <div class="contract-paper">
@@ -3535,7 +3589,7 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
 
   ${h('التوقيع')}
   <table class="cp-table cp-sig"><tr><th></th><th>الطرف الأول (المطوّر)</th><th>الطرف الثاني (العميل)</th></tr>
-    <tr><td class="lbl">الاسم</td><td><b>${P.name}</b> — ${P.rep}</td><td>${I('sig_name', 'اكتب اسمك الكامل للتوقيع', '100%')}</td></tr>
+    <tr><td class="lbl">الاسم</td><td><b>${P.name}</b> — ${P.rep}</td><td>${sigName}</td></tr>
     <tr><td class="lbl">الصفة</td><td>مالك المكتب / الممثل المخوّل</td><td>${I('sig_role', 'العميل / الممثل النظامي', '100%')}</td></tr>
     <tr><td class="lbl">التوقيع</td><td>${stamp}</td><td>${v.sig_name ? `<span class="cp-sigline">${esc(v.sig_name)}</span>` : (ed ? '<small style="color:#8a7a55">يُعتمد توقيعك باسمك المكتوب أعلاه</small>' : '')}</td></tr>
     <tr><td class="lbl">التاريخ</td><td>${m.signed_at ? fdate(m.signed_at) : ''}</td><td>${dateS}</td></tr></table>
@@ -3554,29 +3608,44 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
 
 
         const cp=document.getElementById('contract-page');
-        const openCP=()=>{cp.classList.remove('hidden');cp.classList.add('block');cp.scrollTop=0;document.body.style.overflow='hidden';};
+        let mountedType = 'dev';
+        const openCP=(type)=>{
+            type = type === 'monthly' ? 'monthly' : 'dev';
+            if (type !== mountedType) {
+                mountedType = type;
+                mount.innerHTML = contractHTML({ sig_role: 'العميل', type: type === 'monthly' ? 'monthly' : undefined }, true, {});
+                form.classList.remove('hidden');
+                $('contract-success').classList.add('hidden');
+                errEl.classList.add('hidden');
+                form.elements.agree.checked = false;
+                armPrefill();
+            }
+            cp.classList.remove('hidden');cp.classList.add('block');cp.scrollTop=0;document.body.style.overflow='hidden';
+        };
         const closeCP=()=>{cp.classList.add('hidden');cp.classList.remove('block');document.body.style.overflow='';};
-        document.getElementById('contract-open').addEventListener('click',openCP);
+        document.getElementById('contract-open').addEventListener('click',()=>openCP('dev'));
+        document.getElementById('contract-monthly-open').addEventListener('click',()=>openCP('monthly'));
         document.getElementById('contract-close').addEventListener('click',closeCP);
         // ---------- النموذج في الصفحة ----------
         const form = $('contract-form'), mount = $('contract-mount'), errEl = $('contract-error');
         mount.innerHTML = contractHTML({ sig_role: 'العميل' }, true, {});
         const recalc = () => {
-            const s = [1, 2, 3, 4].reduce((a, i) => a + (Number(form.elements['d' + i]?.value) || 0), 0);
-            form.querySelector('.sum-out').textContent = s || '—';
-            const t = Number(form.elements.total.value);
+            const so = form.querySelector('.sum-out');
+            if (so) so.textContent = [1, 2, 3, 4].reduce((a, i) => a + (Number(form.elements['d' + i]?.value) || 0), 0) || '—';
+            const t = Number(form.elements.total?.value);
             form.querySelectorAll('.amt').forEach(el => el.textContent = t ? nf(t * el.dataset.p / 100) + ' ريال' : '—');
-            const sn = form.elements.site_name.value; const sa = form.elements.site_name_a;
-            if (!sa.dataset.touched) sa.value = [sn, form.elements.domain.value].filter(Boolean).join(' — ');
+            const sn = form.elements.site_name, sa = form.elements.site_name_a;
+            if (sn && sa && !sa.dataset.touched) sa.value = [sn.value, form.elements.domain?.value].filter(Boolean).join(' — ');
         };
         form.addEventListener('input', e => { if (e.target.name === 'site_name_a') e.target.dataset.touched = '1'; recalc(); });
-        form.addEventListener('focusin', () => {
+        const armPrefill = () => form.addEventListener('focusin', () => {
             if (!currentUser) return;
             const set = (k, val) => { const el = form.elements[k]; if (el && !el.value && val) el.value = val; };
             set('c_name', userName()); set('c_email', currentUser.email); set('c_phone', currentUser.user_metadata?.phone); set('sig_name', userName());
         }, { once: true });
+        armPrefill();
 
-        const MAIL_LABELS = { c_name: 'اسم العميل / الجهة', c_id: 'الهوية / السجل التجاري', c_addr: 'عنوان العميل', c_phone: 'جوال العميل', c_email: 'بريد العميل', c_rep: 'الممثل النظامي', city: 'مدينة التوقيع', site_name: 'اسم الموقع', domain: 'النطاق', train: 'ساعات التدريب', d1: 'مدة التحليل والتصميم (يوم)', d2: 'مدة البرمجة (يوم)', d3: 'مدة الاختبار (يوم)', d4: 'مدة النشر (يوم)', extra: 'سعر الجولة الإضافية', total: 'المبلغ الإجمالي (ريال)', total_words: 'المبلغ كتابةً', vat: 'ضريبة القيمة المضافة', supp: 'الدعم والصيانة', sig_name: 'اسم الموقّع', sig_role: 'صفة الموقّع', site_name_a: 'اسم الموقع ونطاقه', pages: 'الصفحات والوظائف', services: 'الخدمات والباقات', tech: 'الخدمات التقنية', special: 'متطلبات خاصة', account_email: 'بريد حساب العميل', contract_date: 'تاريخ الإرسال' };
+        const MAIL_LABELS = { c_name: 'اسم العميل / الجهة', c_id: 'الهوية / السجل التجاري', c_addr: 'عنوان العميل', c_phone: 'جوال العميل', c_email: 'بريد العميل', c_rep: 'الممثل النظامي', city: 'مدينة التوقيع', site_name: 'اسم الموقع', domain: 'النطاق', train: 'ساعات التدريب', d1: 'مدة التحليل والتصميم (يوم)', d2: 'مدة البرمجة (يوم)', d3: 'مدة الاختبار (يوم)', d4: 'مدة النشر (يوم)', extra: 'سعر الجولة الإضافية', total: 'المبلغ الإجمالي (ريال)', total_words: 'المبلغ كتابةً', vat: 'ضريبة القيمة المضافة', supp: 'الدعم والصيانة', sig_name: 'اسم الموقّع', sig_role: 'صفة الموقّع', site_name_a: 'اسم الموقع ونطاقه', pages: 'الصفحات والوظائف', services: 'الخدمات والباقات', tech: 'الخدمات التقنية', special: 'متطلبات خاصة', account_email: 'بريد حساب العميل', contract_date: 'تاريخ الإرسال', type: 'نوع العقد', upd_day: 'يوم التحديث الأسبوعي', fee: 'المبلغ الشهري (ريال)', fee_words: 'المبلغ الشهري كتابةً' };
         async function notifyOffice(ref, client) {
             const fd = new FormData();
             fd.append('access_key', '240014ee-e8b4-44dd-ae57-5f79658553b3');
@@ -3585,7 +3654,7 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
             const mail = String(client.c_email || client.account_email || '').trim();
             if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) fd.append('replyto', mail);
             fd.append('رقم العقد', ref);
-            Object.entries(client).forEach(([k, v]) => { if (String(v ?? '').trim() !== '') fd.append(MAIL_LABELS[k] || k, String(v)); });
+            Object.entries(client).forEach(([k, v]) => { if (String(v ?? '').trim() !== '') fd.append(MAIL_LABELS[k] || k, k === 'type' && v === 'monthly' ? 'عقد شهري — تحديث أسبوعي' : String(v)); });
             try {
                 const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
                 const j = await r.json();
@@ -3629,7 +3698,7 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
             note.classList.toggle('hidden', !note.textContent);
             form.classList.add('hidden');
             $('contract-ref').textContent = ref;
-            $('contract-wa').href = 'https://wa.me/966' + PROVIDER.phone.replace(/^0/, '') + '?text=' + encodeURIComponent('السلام عليكم، أرسلت عقد تطوير موقع إلكتروني برقم ' + ref + ' عبر موقع رأي، أرجو المراجعة والتوقيع.');
+            $('contract-wa').href = 'https://wa.me/966' + PROVIDER.phone.replace(/^0/, '') + '?text=' + encodeURIComponent('السلام عليكم، أرسلت ' + (client.type === 'monthly' ? 'عقد التعاقد الشهري (تحديث أسبوعي)' : 'عقد تطوير موقع إلكتروني') + ' برقم ' + ref + ' عبر موقع رأي، أرجو المراجعة والتوقيع.');
             $('contract-success').classList.remove('hidden');
             $('contract-success').scrollIntoView({ behavior: 'smooth', block: 'center' });
             if (dbOk) loadMine();
@@ -3643,6 +3712,8 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
       <span id="cv-status" class="font-bold text-sm text-navy-900 ml-auto"></span>
       <button type="button" id="cv-approve" class="hidden px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold text-sm">اعتماد وتوقيع</button>
       <button type="button" id="cv-reject" class="hidden px-4 py-2 rounded-lg bg-red-600 text-white font-bold text-sm">رفض</button>
+      <button type="button" id="cv-accept" class="hidden px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold text-sm"><i class="fa-solid fa-signature ml-1"></i>قبول العقد وتوقيعه</button>
+      <button type="button" id="cv-decline" class="hidden px-4 py-2 rounded-lg bg-red-600 text-white font-bold text-sm">رفض العقد</button>
       <button type="button" id="cv-print" class="px-4 py-2 rounded-lg bg-goldbrand-500 text-navy-950 font-bold text-sm"><i class="fa-solid fa-print ml-1"></i>طباعة / PDF</button>
       <button type="button" id="cv-close" class="px-4 py-2 rounded-lg bg-slate-100 text-navy-900 font-bold text-sm">إغلاق</button>
     </div>
@@ -3653,6 +3724,7 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
 <div id="contracts-admin-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
   <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
     <div class="flex items-center justify-between gap-3 mb-5"><h3 class="font-heading text-xl font-black text-navy-900">صفحة المسؤول – عقود العملاء</h3><button type="button" id="contracts-admin-close" class="px-3 py-2 rounded-lg bg-slate-100">إغلاق</button></div>
+    <button type="button" id="contract-offer-open" class="w-full mb-3 py-3 rounded-xl bg-goldbrand-500 text-navy-950 font-bold cursor-pointer"><i class="fa-solid fa-paper-plane ml-1"></i>إرسال عقد لعميل</button>
     <p id="contracts-admin-state" class="text-sm text-slate-500 mb-3"></p>
     <div class="mb-4">
       <label for="contracts-admin-search" class="block text-sm font-bold text-navy-900 mb-2">البحث عن عميل أو عقد</label>
@@ -3669,6 +3741,8 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
             current = row;
             $('cv-body').innerHTML = contractHTML(row.client, false, { ref: row.ref, status: row.status, signed_at: row.signed_at, date: row.client?.contract_date || row.created_at });
             $('cv-status').textContent = `${row.ref} · ${STATUS[row.status] || row.status}`;
+            const resp = !isAdmin() && row.status === 'offered';
+            $('cv-accept').classList.toggle('hidden', !resp); $('cv-decline').classList.toggle('hidden', !resp);
             const act = isAdmin() && row.status === 'sent';
             $('cv-approve').classList.toggle('hidden', !act); $('cv-reject').classList.toggle('hidden', !act);
             const rb = $('cv-renew'); rb.replaceChildren();
@@ -3691,10 +3765,46 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
         $('cv-approve').addEventListener('click', () => confirm('اعتماد العقد وتوقيعه باسم مكتب رأي؟') && setStatus('signed'));
         $('cv-reject').addEventListener('click', () => confirm('رفض هذا العقد؟') && setStatus('rejected'));
 
+        // ---------- قرار العميل على عقد أرسله المكتب ----------
+        async function notifyDecision(row, accept) {
+            const c = row.client || {}, fd = new FormData();
+            fd.append('access_key', '240014ee-e8b4-44dd-ae57-5f79658553b3');
+            fd.append('subject', (accept ? 'تم قبول العقد ' : 'تم رفض العقد ') + row.ref + ' — ' + (c.c_name || 'عميل'));
+            fd.append('from_name', 'منصة رأي - العقود');
+            fd.append('رقم العقد', row.ref);
+            fd.append('اسم العميل', c.c_name || '');
+            fd.append('جوال العميل', c.c_phone || '');
+            fd.append('قرار العميل', accept ? 'قبول وتوقيع إلكتروني ✅' : 'رفض ❌');
+            try { const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd }); return !!(await r.json()).success; }
+            catch (e) { return false; }
+        }
+        async function respondContract(accept) {
+            if (!current || isAdmin() || current.status !== 'offered') return;
+            if (!confirm(accept ? 'قبول العقد وتوقيعه إلكترونياً؟ سيُعدّ هذا توقيعاً منك على العقد.' : 'هل تريد رفض هذا العقد؟')) return;
+            const btns = [$('cv-accept'), $('cv-decline')]; btns.forEach(b => b.disabled = true);
+            const { data, error } = await sb.rpc('respond_contract', { p_id: String(current.id), p_accept: accept });
+            btns.forEach(b => b.disabled = false);
+            const row = Array.isArray(data) ? data[0] : data;
+            if (error || !row) {
+                console.error(error);
+                alert(error && /function|schema cache/i.test(error.message || '') ? 'ميزة قبول العقود غير مفعّلة بعد. تواصل مع مكتب رأي.' : 'تعذر تسجيل قرارك. ربما تمت معالجة العقد مسبقاً؛ حدّث الصفحة وحاول مجدداً.');
+                return;
+            }
+            openViewer(row); loadMine(); checkOffers();
+            notifyDecision(row, accept);
+        }
+        $('cv-accept').addEventListener('click', () => respondContract(true));
+        $('cv-decline').addEventListener('click', () => respondContract(false));
+        window.rayOpenContract = async ref => {
+            if (!sb || !currentUser) return;
+            const { data } = await sb.from('contracts').select('id,ref,client,status,created_at,signed_at').eq('user_id', currentUser.id).eq('ref', ref).limit(1);
+            if (data && data[0]) openViewer(data[0]);
+        };
+
         const card = (row, who) => {
             const c = document.createElement('div'); c.className = 'rounded-2xl border border-slate-200 p-4';
             const client = row.client || {};
-            const lines = [[row.ref, 'font-bold text-skybrand-500'], [who ? `${client.c_name || 'عميل غير محدد'} — ${client.site_name || 'بدون اسم منشأة'}` : (client.site_name || 'عقد تطوير موقع'), 'text-sm text-navy-900 mt-1'], [`تاريخ الإرسال: ${fdate(row.created_at)}`, 'text-xs text-slate-500 mt-1'], [`الحالة: ${STATUS[row.status] || row.status}`, 'text-sm font-bold text-navy-900 mt-1']];
+            const lines = [[row.ref, 'font-bold text-skybrand-500'], [who ? `${client.c_name || 'عميل غير محدد'} — ${client.site_name || (client.type === 'monthly' ? 'عقد شهري — تحديث أسبوعي' : 'بدون اسم منشأة')}` : (client.site_name || (client.type === 'monthly' ? 'عقد شهري — تحديث أسبوعي' : 'عقد تطوير موقع')), 'text-sm text-navy-900 mt-1'], [`تاريخ الإرسال: ${fdate(row.created_at)}`, 'text-xs text-slate-500 mt-1'], [`الحالة: ${STATUS[row.status] || row.status}`, 'text-sm font-bold text-navy-900 mt-1']];
             lines.forEach(([t, cls]) => { const p = document.createElement('p'); p.textContent = t; p.className = cls; c.append(p); });
             if (who) {
                 const details = document.createElement('div');
@@ -3703,7 +3813,7 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
                     ['رقم الهوية / السجل التجاري', client.c_id], ['جوال العميل', client.c_phone],
                     ['البريد الإلكتروني', client.c_email], ['عنوان العميل', client.c_addr],
                     ['الممثل النظامي', client.c_rep], ['مدينة التوقيع', client.city],
-                    ['اسم الموقع / المنشأة', client.site_name], ['تاريخ العقد', client.contract_date ? fdate(client.contract_date) : '']
+                    ['اسم الموقع / المنشأة', client.site_name], ['يوم التحديث الأسبوعي', client.upd_day], ['المبلغ الشهري (ريال)', client.fee], ['تاريخ العقد', client.contract_date ? fdate(client.contract_date) : '']
                 ];
                 fields.forEach(([label, value]) => {
                     if (value === undefined || value === null || String(value).trim() === '') return;
@@ -3716,9 +3826,9 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
             }
             if (row.status === 'signed') { c.append(renewBlock(row, !who)); tickCountdown(); }
             const actions = document.createElement('div'); actions.className = 'flex flex-wrap gap-2 mt-3';
-            const b = document.createElement('button'); b.type = 'button'; b.textContent = 'عرض العقد'; b.className = 'px-5 py-2 rounded-lg bg-navy-900 text-white font-bold text-sm cursor-pointer';
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = (!who && row.status === 'offered') ? 'عرض العقد وقبوله أو رفضه' : 'عرض العقد'; b.className = 'px-5 py-2 rounded-lg bg-navy-900 text-white font-bold text-sm cursor-pointer';
             b.addEventListener('click', () => openViewer(row)); actions.append(b);
-            if (who && ['sent', 'signed'].includes(row.status)) {
+            if (who && ['sent', 'signed', 'offered'].includes(row.status)) {
                 const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'إلغاء العقد';
                 cancel.className = 'px-5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-sm cursor-pointer';
                 cancel.addEventListener('click', () => cancelContract(row, cancel)); actions.append(cancel);
@@ -3765,7 +3875,7 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
             if (!isAdmin() || !row?.id) return;
             if (!confirm(`هل أنت متأكد من إلغاء العقد ${row.ref}؟ لا يمكن التراجع عن هذا الإجراء من هذه الصفحة.`)) return;
             button.disabled = true; button.textContent = 'جارٍ الإلغاء...';
-            const { data, error } = await sb.from('contracts').update({ status: 'cancelled' }).eq('id', row.id).in('status', ['sent', 'signed']).select('id');
+            const { data, error } = await sb.from('contracts').update({ status: 'cancelled' }).eq('id', row.id).in('status', ['sent', 'signed', 'offered']).select('id');
             if (error || !data?.length) {
                 console.error(error);
                 alert('تعذر إلغاء العقد. تحقق من صلاحيات المسؤول واتصال قاعدة البيانات.');
@@ -3785,6 +3895,107 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
             st.textContent = `إجمالي العقود والعملاء: ${adminContractRows.length}`;
             renderAdminContracts();
         }
+
+        // ---------- المسؤول: إرسال عقد إلى عميل ----------
+        document.body.insertAdjacentHTML('beforeend', `
+<div id="offer-modal" class="fixed inset-0 z-[92] hidden items-start justify-center overflow-y-auto p-3 sm:p-6 bg-navy-950/85 backdrop-blur-sm">
+  <div class="w-full max-w-4xl">
+    <div class="no-print bg-white rounded-2xl p-4 border border-slate-200 mb-3 space-y-3">
+      <div class="flex items-center justify-between gap-3"><h3 class="font-heading text-lg font-black text-navy-900"><i class="fa-solid fa-paper-plane ml-1 text-goldbrand-500"></i>إرسال عقد لعميل</h3><button type="button" id="offer-close" class="px-4 py-2 rounded-lg bg-slate-100 text-navy-900 font-bold text-sm">إغلاق</button></div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div><label for="offer-user-search" class="block text-sm font-bold text-navy-900">العميل</label>
+          <input id="offer-user-search" type="search" placeholder="ابحث بالاسم أو البريد أو الجوال" class="w-full mt-1 mb-2 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none">
+          <select id="offer-user" size="4" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></select></div>
+        <div><label for="offer-type" class="block text-sm font-bold text-navy-900">نوع العقد</label>
+          <select id="offer-type" class="w-full mt-1 rounded-xl border border-slate-200 px-3 py-2 text-sm"><option value="monthly">عقد شهري — تحديث أسبوعي</option><option value="dev">عقد تطوير موقع إلكتروني</option></select>
+          <p class="text-xs text-slate-500 mt-2">يصل العميل إشعار، ويظهر له العقد ليقبله أو يرفضه. عند القبول يُحفظ في «عقودي» موقّعاً.</p></div>
+      </div>
+      <p id="offer-state" class="text-sm text-slate-500"></p>
+    </div>
+    <form id="offer-form" autocomplete="off">
+      <div id="offer-mount"></div>
+      <div class="no-print mt-4 bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+        <p id="offer-error" class="hidden text-sm font-bold text-red-600"></p>
+        <button type="submit" id="offer-submit" class="w-full py-3 rounded-2xl bg-gradient-to-l from-goldbrand-500 to-goldbrand-400 text-navy-950 font-heading font-bold cursor-pointer flex items-center justify-center gap-2"><i class="fa-solid fa-paper-plane"></i><span>إرسال العقد للعميل</span></button>
+      </div>
+    </form>
+    <div id="offer-success" class="hidden mt-4 p-6 rounded-3xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-center space-y-3">
+      <i class="fa-solid fa-circle-check text-4xl"></i>
+      <h3 class="font-heading font-black text-xl">تم إرسال العقد للعميل</h3>
+      <p>رقم العقد: <b id="offer-ref" dir="ltr"></b></p>
+      <p class="text-sm">وصله إشعار في الموقع، ويظهر له العقد لقبوله أو رفضه. يمكنك تنبيهه أيضاً عبر واتساب:</p>
+      <a id="offer-wa" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold"><i class="fa-brands fa-whatsapp"></i> تنبيه العميل عبر واتساب</a>
+    </div>
+  </div>
+</div>`);
+        const offerModal = $('offer-modal'), offerForm = $('offer-form'), offerMount = $('offer-mount'), offerSel = $('offer-user'), offerErr = $('offer-error');
+        let offerUsers = [];
+        const offerUser = () => offerUsers.find(u => String(u.id) === offerSel.value) || null;
+        function paintOfferUsers() {
+            const q = $('offer-user-search').value.trim().toLowerCase(), keep = offerSel.value;
+            const rows = offerUsers.filter(u => !u.is_admin && [u.name, u.email, u.phone].filter(Boolean).join(' ').toLowerCase().includes(q));
+            offerSel.replaceChildren(...rows.slice(0, 200).map(u => { const o = document.createElement('option'); o.value = u.id; o.textContent = [u.name, u.email, u.phone].filter(Boolean).join(' — '); return o; }));
+            if (keep && rows.some(u => String(u.id) === keep)) offerSel.value = keep; else if (rows.length) offerSel.selectedIndex = 0;
+        }
+        function calcOffer() {
+            const f = offerForm, g = n => f.elements[n];
+            const so = f.querySelector('.sum-out'); if (so) so.textContent = [1, 2, 3, 4].reduce((a, i) => a + (Number(g('d' + i)?.value) || 0), 0) || '—';
+            const t = Number(g('total')?.value);
+            f.querySelectorAll('.amt').forEach(el => el.textContent = t ? nf(t * el.dataset.p / 100) + ' ريال' : '—');
+            const sn = g('site_name'), sa = g('site_name_a');
+            if (sn && sa && !sa.dataset.touched) sa.value = [sn.value, g('domain')?.value].filter(Boolean).join(' — ');
+        }
+        function fillOfferClient() {
+            const u = offerUser(); if (!u) return;
+            [['c_name', u.name], ['c_email', u.email], ['c_phone', u.phone]].forEach(([k, v]) => { const el = offerForm.elements[k]; if (el) el.value = v || ''; });
+        }
+        function mountOffer() {
+            const u = offerUser() || {};
+            offerMount.innerHTML = contractHTML({ sig_role: 'العميل', type: $('offer-type').value === 'monthly' ? 'monthly' : undefined, c_name: u.name || '', c_email: u.email || '', c_phone: u.phone || '' }, true, { offer: true });
+            calcOffer();
+        }
+        async function openOffer() {
+            if (!isAdmin()) return;
+            show(offerModal); offerModal.scrollTop = 0;
+            offerForm.classList.remove('hidden'); $('offer-success').classList.add('hidden'); offerErr.classList.add('hidden');
+            const st = $('offer-state'); st.textContent = 'جاري تحميل العملاء...';
+            const { data, error } = await sb.rpc('admin_list_users');
+            if (error) { console.error(error); st.textContent = 'تعذر تحميل العملاء. نفّذ ملف admin_full_access.sql في Supabase.'; return; }
+            offerUsers = Array.isArray(data) ? data : [];
+            paintOfferUsers(); st.textContent = `عدد العملاء المسجلين: ${offerUsers.filter(u => !u.is_admin).length}`;
+            mountOffer();
+        }
+        $('contract-offer-open').addEventListener('click', openOffer);
+        $('offer-close').addEventListener('click', () => hide(offerModal));
+        $('offer-user-search').addEventListener('input', paintOfferUsers);
+        offerSel.addEventListener('change', fillOfferClient);
+        $('offer-type').addEventListener('change', mountOffer);
+        offerForm.addEventListener('input', e => { if (e.target.name === 'site_name_a') e.target.dataset.touched = '1'; calcOffer(); });
+        offerForm.addEventListener('submit', async e => {
+            e.preventDefault(); offerErr.classList.add('hidden');
+            if (!isAdmin()) return;
+            const u = offerUser();
+            if (!u) { offerErr.textContent = 'اختر العميل أولاً.'; offerErr.classList.remove('hidden'); return; }
+            if (!offerForm.reportValidity()) return;
+            const btn = $('offer-submit'); btn.disabled = true;
+            const client = Object.fromEntries(new FormData(offerForm));
+            client.contract_date = new Date().toISOString(); client.account_email = u.email || ''; client.offered_by = currentUser.email || '';
+            const ref = 'CTR-' + Date.now().toString(36).toUpperCase() + Math.floor(100 + Math.random() * 900);
+            const { error } = await sb.rpc('admin_send_contract', { p_user_id: u.id, p_ref: ref, p_client: client });
+            btn.disabled = false;
+            if (error) {
+                console.error(error);
+                offerErr.textContent = /function|schema cache/i.test(error.message || '') ? 'ميزة إرسال العقود غير مفعّلة. نفّذ ملف contract_offers.sql في Supabase (SQL Editor) ثم حدّث الصفحة.' : 'تعذر إرسال العقد: ' + (error.message || 'خطأ غير معروف');
+                offerErr.classList.remove('hidden'); return;
+            }
+            const ph = String(client.c_phone || u.phone || '').replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '966');
+            $('offer-ref').textContent = ref;
+            const wa = $('offer-wa');
+            if (ph.length >= 11) { wa.href = 'https://wa.me/' + ph + '?text=' + encodeURIComponent('السلام عليكم، أرسل لك مكتب رأي العقد رقم ' + ref + '. سجّل الدخول في موقع رأي وافتح «عقودي» لقبوله أو رفضه.'); wa.classList.remove('hidden'); } else wa.classList.add('hidden');
+            offerForm.classList.add('hidden'); $('offer-success').classList.remove('hidden');
+            $('offer-success').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            loadAdmin();
+        });
         $('contracts-admin-search').addEventListener('input', renderAdminContracts);
         $('contracts-admin-close').addEventListener('click', () => hide($('contracts-admin-modal')));
 
@@ -3805,11 +4016,13 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
         };
 
         // ---------- العدّ التنازلي وطلب التجديد ----------
-        // مدة العقد = أيام التنفيذ (مجموع المراحل) + 90 يوماً ضماناً، تبدأ من تاريخ اعتماد مكتب رأي
+        // مدة عقد التطوير = أيام التنفيذ (مجموع المراحل) + 90 يوماً ضماناً؛ والعقد الشهري = شهر واحد. تبدأ من تاريخ اعتماد مكتب رأي
         const WARRANTY_DAYS = 90, RENEW_BEFORE_DAYS = 3, DAY = 864e5;
         function endDate(row) {
             if (!row.signed_at) return null;
-            const c = row.client || {}, n = k => Math.max(0, parseInt(c[k], 10) || 0);
+            const c = row.client || {};
+            if (c.type === 'monthly') { const e = new Date(row.signed_at); e.setMonth(e.getMonth() + 1); return e; }
+            const n = k => Math.max(0, parseInt(c[k], 10) || 0);
             return new Date(new Date(row.signed_at).getTime() + (n('d1') + n('d2') + n('d3') + n('d4') + WARRANTY_DAYS) * DAY);
         }
         const renewKey = ref => 'ray_renew_' + ref;
@@ -3823,7 +4036,7 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
             if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) fd.append('replyto', mail);
             fd.append('رقم العقد', row.ref);
             fd.append('اسم العميل / الجهة', c.c_name || '');
-            fd.append('اسم الموقع', c.site_name || '');
+            fd.append('اسم الموقع', c.site_name || (c.type === 'monthly' ? 'عقد شهري — تحديث أسبوعي' : ''));
             fd.append('جوال العميل', c.c_phone || '');
             fd.append('بريد العميل', mail);
             fd.append('تاريخ الاعتماد', row.signed_at ? fdate(row.signed_at) : '');
@@ -3877,7 +4090,7 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
         document.body.insertAdjacentHTML('beforeend', `
 <div id="signed-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
   <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
-    <div class="flex items-center justify-between gap-3 mb-5"><h3 class="font-heading text-xl font-black text-navy-900">عقودي الموقعة</h3><button type="button" id="signed-close" class="px-3 py-2 rounded-lg bg-slate-100">إغلاق</button></div>
+    <div class="flex items-center justify-between gap-3 mb-5"><h3 class="font-heading text-xl font-black text-navy-900">عقودي</h3><button type="button" id="signed-close" class="px-3 py-2 rounded-lg bg-slate-100">إغلاق</button></div>
     <div id="signed-list" class="space-y-3"></div>
   </div>
 </div>`);
@@ -3888,14 +4101,26 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
             if (!sb) return;
             sHint.textContent = 'جاري التحميل...';
             const uid = currentUser.id;
-            const { data, error } = await sb.from('contracts').select('id,ref,client,status,created_at,signed_at').eq('user_id', uid).eq('status', 'signed').order('signed_at', { ascending: false });
+            const { data, error } = await sb.from('contracts').select('id,ref,client,status,created_at,signed_at').eq('user_id', uid).in('status', ['signed', 'offered']).order('created_at', { ascending: false });
             if (error) { console.error(error); sHint.textContent = 'تعذر تحميل العقود.'; return; }
-            if (!data.length) { sHint.textContent = 'لا توجد عقود موقعة بعد. سيظهر عقدك هنا بمجرد اعتماده من مكتب رأي.'; return; }
+            if (!data.length) { sHint.textContent = 'لا توجد عقود موقعة بعد. سيظهر عقدك هنا بمجرد اعتماده.'; return; }
             sHint.textContent = '';
             if (data.length === 1) { openViewer(data[0]); return; }
-            $('signed-list').replaceChildren(...data.map(r => card(r, false)));
+            const offers = data.filter(r => r.status === 'offered'), signed = data.filter(r => r.status === 'signed');
+            $('signed-list').replaceChildren(...offers.map(r => card(r, false)), ...signed.map(r => card(r, false)));
             show($('signed-modal')); tickCountdown();
         }
+        // تنبيه في بطاقة العقود عند وجود عقد بانتظار قرار العميل
+        async function checkOffers() {
+            if (!currentUser || !sb || isAdmin()) return;
+            const uid = currentUser.id;
+            const { count, error } = await sb.from('contracts').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('status', 'offered');
+            if (error || currentUser?.id !== uid) return;
+            if (count) sHint.textContent = `لديك ${count} عقد بانتظار قبولك أو رفضك`;
+            else if (sHint.textContent.startsWith('لديك')) sHint.textContent = '';
+        }
+        setInterval(checkOffers, 30000); setTimeout(checkOffers, 2500);
+        sb && sb.auth.onAuthStateChange(() => setTimeout(checkOffers, 700));
         $('signed-contracts-open').addEventListener('click', openSigned);
     })();
     </script>
@@ -4012,7 +4237,7 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
     }
     const pk = document.getElementById('pk-track'), ct = document.getElementById('ct-track');
     if (pk) carousel(pk, 1);
-    if (ct) carousel(ct, 1);
+    if (ct) carousel(ct, 2);
     const ht = document.getElementById('ht-track'); if (ht) carousel(ht, 1);
 })();
 </script>
