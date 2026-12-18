@@ -591,14 +591,17 @@ html.dark #home{--seam:#161412}
                             <p class="ct-p">اقرأ العقد وأكمل بياناتك وأرسله لمكتب رأي للمراجعة والتوقيع، من جوالك وبدون ورق.</p>
                             <button type="button" id="contract-open" class="ctr-btn"><i class="fa-solid fa-file-contract"></i><span>عرض العقد</span></button>
                         </div></div>
-                        <div class="pk-slide"><div class="ct-card"><span class="ctr-num">١</span><i class="ct-ic fa-solid fa-book-open"></i><h3 class="ct-h2">اقرأ العقد</h3><p class="ct-p">تصفّح البنود والملاحق بكل وضوح قبل أي خطوة.</p></div></div>
-                        <div class="pk-slide"><div class="ct-card"><span class="ctr-num">٢</span><i class="ct-ic fa-solid fa-pen-to-square"></i><h3 class="ct-h2">أكمل بياناتك</h3><p class="ct-p">اكتب اسمك والمبلغ ومواصفات موقعك داخل العقد مباشرة.</p></div></div>
-                        <div class="pk-slide"><div class="ct-card"><span class="ctr-num">٣</span><i class="ct-ic fa-solid fa-paper-plane"></i><h3 class="ct-h2">أرسله للمكتب</h3><p class="ct-p">يلزم تسجيل الدخول لإرسال العقد، وتصل نسخة منه لمكتب رأي.</p></div></div>
-                        <div class="pk-slide"><div class="ct-card"><span class="ctr-num">٤</span><i class="ct-ic fa-solid fa-signature"></i><h3 class="ct-h2">اعتماد وتوقيع</h3><p class="ct-p">يراجعه المكتب ويعتمده، وتتابع حالته من «ملفي الشخصي».</p></div></div>
+                        <div class="pk-slide"><div class="ct-card ct-main">
+                            <span class="ctr-chip"><i class="fa-solid fa-signature"></i> العقود الموقعة</span>
+                            <h2 class="ct-h">عقودي الموقعة</h2>
+                            <p class="ct-p">العقود التي اعتمدها مكتب رأي: اعرض العقد وتابع المدة المتبقية وقدّم طلب التجديد.</p>
+                            <p id="signed-contracts-hint" class="ct-p" style="font-weight:700;color:#DCC9A3"></p>
+                            <button type="button" id="signed-contracts-open" class="ctr-btn"><i class="fa-solid fa-folder-open"></i><span>عرض عقودي الموقعة</span></button>
+                        </div></div>
                     </div>
                     <button type="button" class="pk-arrow pk-next" aria-label="التالي"><i class="fa-solid fa-chevron-left"></i></button>
                 </div>
-                <div class="pk-dots"><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="pk-dots"><span></span><span></span></div>
             </div>
         </div>
     </section>
@@ -1270,6 +1273,16 @@ html.dark #home{--seam:#161412}
                 <p id="profile-email" class="text-slate-600 break-all"></p>
                 <p id="profile-since" class="text-slate-500 text-xs"></p>
             </div>
+            <button type="button" id="pe-toggle" class="mt-4 w-full py-3 rounded-xl bg-navy-900 text-white font-bold cursor-pointer flex items-center justify-center gap-2"><i class="fa-solid fa-user-pen"></i><span>تعديل الملف الشخصي</span></button>
+            <form id="pe-form" class="hidden mt-3 rounded-2xl border border-slate-200 p-4 space-y-3" autocomplete="off" novalidate>
+                <div><label for="pe-phone" class="block text-xs font-bold text-slate-700 mb-1">رقم الجوال</label><input id="pe-phone" type="tel" inputmode="tel" maxlength="10" dir="rtl" placeholder="05xxxxxxxx" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500 text-sm"></div>
+                <div><label for="pe-email" class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label><input id="pe-email" type="email" dir="ltr" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500 text-sm"></div>
+                <div><label for="pe-pass" class="block text-xs font-bold text-slate-700 mb-1">كلمة مرور جديدة (اتركها فارغة إن لم ترد تغييرها)</label><input id="pe-pass" type="password" minlength="8" autocomplete="new-password" placeholder="8 خانات على الأقل" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500 text-sm"></div>
+                <div><label for="pe-pass2" class="block text-xs font-bold text-slate-700 mb-1">تأكيد كلمة المرور الجديدة</label><input id="pe-pass2" type="password" autocomplete="new-password" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500 text-sm"></div>
+                <div><label for="pe-cur" class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور الحالية (مطلوبة لتغيير البريد أو كلمة المرور)</label><input id="pe-cur" type="password" autocomplete="current-password" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-skybrand-500 text-sm"></div>
+                <p id="pe-msg" class="hidden text-sm font-bold"></p>
+                <div class="flex gap-2"><button type="submit" id="pe-save" class="flex-1 py-3 rounded-xl bg-goldbrand-500 text-navy-950 font-bold cursor-pointer">حفظ التعديلات</button><button type="button" id="pe-cancel" class="px-5 py-3 rounded-xl bg-slate-100 text-navy-900 font-bold cursor-pointer">إلغاء</button></div>
+            </form>
             <h4 class="font-heading font-bold text-navy-900 mt-6 mb-3">طلباتي</h4>
             <p id="requests-state" class="text-sm text-slate-500"></p>
             <div id="requests-list" class="space-y-3"></div>
@@ -3181,6 +3194,7 @@ html.dark #home{--seam:#161412}
       <button type="button" id="cv-print" class="px-4 py-2 rounded-lg bg-goldbrand-500 text-navy-950 font-bold text-sm"><i class="fa-solid fa-print ml-1"></i>طباعة / PDF</button>
       <button type="button" id="cv-close" class="px-4 py-2 rounded-lg bg-slate-100 text-navy-900 font-bold text-sm">إغلاق</button>
     </div>
+    <div id="cv-renew" class="no-print hidden mb-3"></div>
     <div id="cv-body"></div>
   </div>
 </div>
@@ -3201,6 +3215,8 @@ html.dark #home{--seam:#161412}
             $('cv-status').textContent = `${row.ref} · ${STATUS[row.status] || row.status}`;
             const act = isAdmin() && row.status === 'sent';
             $('cv-approve').classList.toggle('hidden', !act); $('cv-reject').classList.toggle('hidden', !act);
+            const rb = $('cv-renew'); rb.replaceChildren();
+            if (row.status === 'signed') { rb.append(renewBlock(row, !isAdmin())); rb.classList.remove('hidden'); tickCountdown(); } else rb.classList.add('hidden');
             show(viewer); viewer.scrollTop = 0;
         }
         $('cv-close').addEventListener('click', () => hide(viewer));
@@ -3223,6 +3239,7 @@ html.dark #home{--seam:#161412}
             const c = document.createElement('div'); c.className = 'rounded-2xl border border-slate-200 p-4';
             const lines = [[row.ref, 'font-bold text-skybrand-500'], [who ? `${row.client?.c_name || ''} — ${row.client?.site_name || ''}` : (row.client?.site_name || 'عقد تطوير موقع'), 'text-sm text-navy-900 mt-1'], [`تاريخ الإرسال: ${fdate(row.created_at)}`, 'text-xs text-slate-500 mt-1'], [`الحالة: ${STATUS[row.status] || row.status}`, 'text-sm font-bold text-navy-900 mt-1']];
             lines.forEach(([t, cls]) => { const p = document.createElement('p'); p.textContent = t; p.className = cls; c.append(p); });
+            if (row.status === 'signed') { c.append(renewBlock(row, !who)); tickCountdown(); }
             const b = document.createElement('button'); b.type = 'button'; b.textContent = 'عرض العقد'; b.className = 'mt-3 px-5 py-2 rounded-lg bg-navy-900 text-white font-bold text-sm cursor-pointer';
             b.addEventListener('click', () => openViewer(row)); c.append(b);
             return c;
@@ -3262,6 +3279,100 @@ html.dark #home{--seam:#161412}
             loadMine();
             return r;
         };
+
+        // ---------- العدّ التنازلي وطلب التجديد ----------
+        // مدة العقد = أيام التنفيذ (مجموع المراحل) + 90 يوماً ضماناً، تبدأ من تاريخ اعتماد مكتب رأي
+        const WARRANTY_DAYS = 90, RENEW_BEFORE_DAYS = 3, DAY = 864e5;
+        function endDate(row) {
+            if (!row.signed_at) return null;
+            const c = row.client || {}, n = k => Math.max(0, parseInt(c[k], 10) || 0);
+            return new Date(new Date(row.signed_at).getTime() + (n('d1') + n('d2') + n('d3') + n('d4') + WARRANTY_DAYS) * DAY);
+        }
+        const renewKey = ref => 'ray_renew_' + ref;
+        const renewSent = ref => { try { return !!localStorage.getItem(renewKey(ref)); } catch (e) { return false; } };
+        async function notifyRenewal(row) {
+            const c = row.client || {}, fd = new FormData();
+            fd.append('access_key', '240014ee-e8b4-44dd-ae57-5f79658553b3');
+            fd.append('subject', 'طلب تجديد عقد ' + row.ref + ' — ' + (c.c_name || 'عميل'));
+            fd.append('from_name', 'منصة رأي - تجديد العقود');
+            const mail = String(c.c_email || c.account_email || currentUser?.email || '').trim();
+            if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) fd.append('replyto', mail);
+            fd.append('رقم العقد', row.ref);
+            fd.append('اسم العميل / الجهة', c.c_name || '');
+            fd.append('اسم الموقع', c.site_name || '');
+            fd.append('جوال العميل', c.c_phone || '');
+            fd.append('بريد العميل', mail);
+            fd.append('تاريخ الاعتماد', row.signed_at ? fdate(row.signed_at) : '');
+            const end = endDate(row); fd.append('تاريخ انتهاء العقد', end ? fdate(end) : '');
+            fd.append('الطلب', 'يرجى اعتماد تجديد العقد');
+            try { const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd }); return !!(await r.json()).success; }
+            catch (e) { console.error('renew mail failed', e); return false; }
+        }
+        function renewBlock(row, withBtn) {
+            const end = endDate(row), box = document.createElement('div');
+            box.className = 'mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-navy-900';
+            if (!end) return box;
+            const t = document.createElement('p'); t.className = 'text-xs text-slate-600'; t.textContent = 'ينتهي العقد في ' + fdate(end) + ' — المتبقي:';
+            const cd = document.createElement('p'); cd.className = 'font-heading font-black text-base mt-1'; cd.dir = 'rtl'; cd.dataset.cd = String(end.getTime());
+            box.append(t, cd);
+            if (withBtn) {
+                const b = document.createElement('button'); b.type = 'button'; b.dataset.renew = String(end.getTime());
+                b.className = 'mt-2 w-full px-4 py-2 rounded-lg bg-goldbrand-500 text-navy-950 font-bold text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+                b.innerHTML = '<i class="fa-solid fa-rotate ml-1"></i><span>طلب تجديد العقد</span>';
+                const hint = document.createElement('p'); hint.className = 'text-xs text-slate-500 mt-1'; hint.dataset.renewHint = '1';
+                b.addEventListener('click', async () => {
+                    if (b.disabled) return; b.disabled = true; b.querySelector('span').textContent = 'جاري الإرسال...';
+                    const ok = await notifyRenewal(row);
+                    if (ok) { try { localStorage.setItem(renewKey(row.ref), '1'); } catch (e) {} }
+                    else { b.querySelector('span').textContent = 'تعذر الإرسال، أعد المحاولة'; b.disabled = false; return; }
+                    tickCountdown();
+                });
+                b.dataset.ref = row.ref; box.append(b, hint);
+            }
+            return box;
+        }
+        function fmtLeft(ms) {
+            if (ms <= 0) return 'انتهى العقد';
+            const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+            return `${d} يوم : ${h} ساعة : ${m} دقيقة : ${x} ثانية`;
+        }
+        function tickCountdown() {
+            const now = Date.now();
+            document.querySelectorAll('[data-cd]').forEach(el => { el.textContent = fmtLeft(+el.dataset.cd - now); });
+            document.querySelectorAll('[data-renew]').forEach(b => {
+                const left = +b.dataset.renew - now, hint = b.nextElementSibling, label = b.querySelector('span');
+                if (renewSent(b.dataset.ref)) { b.disabled = true; label.textContent = 'تم إرسال طلب التجديد للاعتماد'; if (hint) hint.textContent = ''; return; }
+                const open = left <= RENEW_BEFORE_DAYS * DAY;
+                b.disabled = !open; label.textContent = 'طلب تجديد العقد';
+                if (hint) hint.textContent = open ? 'اضغط لإرسال طلب التجديد إلى بريد مكتب رأي للاعتماد.' : 'يتفعّل الزر قبل انتهاء العقد بثلاثة أيام.';
+            });
+        }
+        setInterval(tickCountdown, 1000);
+
+        // ---------- خانة «عقودي الموقعة» ----------
+        document.body.insertAdjacentHTML('beforeend', `
+<div id="signed-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+  <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+    <div class="flex items-center justify-between gap-3 mb-5"><h3 class="font-heading text-xl font-black text-navy-900">عقودي الموقعة</h3><button type="button" id="signed-close" class="px-3 py-2 rounded-lg bg-slate-100">إغلاق</button></div>
+    <div id="signed-list" class="space-y-3"></div>
+  </div>
+</div>`);
+        $('signed-close').addEventListener('click', () => hide($('signed-modal')));
+        const sHint = $('signed-contracts-hint');
+        async function openSigned() {
+            if (!currentUser) { openAuthModal(() => openSigned()); return; }
+            if (!sb) return;
+            sHint.textContent = 'جاري التحميل...';
+            const uid = currentUser.id;
+            const { data, error } = await sb.from('contracts').select('id,ref,client,status,created_at,signed_at').eq('user_id', uid).eq('status', 'signed').order('signed_at', { ascending: false });
+            if (error) { console.error(error); sHint.textContent = 'تعذر تحميل العقود.'; return; }
+            if (!data.length) { sHint.textContent = 'لا توجد عقود موقعة بعد. سيظهر عقدك هنا بمجرد اعتماده من مكتب رأي.'; return; }
+            sHint.textContent = '';
+            if (data.length === 1) { openViewer(data[0]); return; }
+            $('signed-list').replaceChildren(...data.map(r => card(r, false)));
+            show($('signed-modal')); tickCountdown();
+        }
+        $('signed-contracts-open').addEventListener('click', openSigned);
     })();
     </script>
 <script>
@@ -3378,6 +3489,62 @@ html.dark #home{--seam:#161412}
     const pk = document.getElementById('pk-track'), ct = document.getElementById('ct-track');
     if (pk) carousel(pk, 1);
     if (ct) carousel(ct, 0);
+})();
+</script>
+<script>
+(function () {
+    // ===== تعديل الملف الشخصي: الجوال والبريد وكلمة المرور =====
+    const $ = id => document.getElementById(id);
+    const form = $('pe-form'), msg = $('pe-msg');
+    if (!form) return;
+    const say = (t, ok) => { msg.textContent = t; msg.className = 'text-sm font-bold ' + (ok ? 'text-emerald-700' : 'text-red-600'); };
+    const fill = () => {
+        $('pe-phone').value = currentUser?.user_metadata?.phone || '';
+        $('pe-email').value = currentUser?.email || '';
+        $('pe-pass').value = $('pe-pass2').value = $('pe-cur').value = '';
+        msg.className = 'hidden';
+    };
+    $('pe-toggle').addEventListener('click', () => { if (!currentUser) return; fill(); form.classList.toggle('hidden'); });
+    $('pe-cancel').addEventListener('click', () => form.classList.add('hidden'));
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!sb || !currentUser) { say('يرجى تسجيل الدخول أولاً.', false); return; }
+        const phone = $('pe-phone').value.trim(), email = $('pe-email').value.trim().toLowerCase(), pass = $('pe-pass').value, pass2 = $('pe-pass2').value, cur = $('pe-cur').value;
+        const oldPhone = currentUser.user_metadata?.phone || '', oldEmail = (currentUser.email || '').toLowerCase();
+        const phoneChanged = phone !== oldPhone, emailChanged = email !== oldEmail, passChanged = pass !== '';
+        if (!phoneChanged && !emailChanged && !passChanged) { say('لم تغيّر أي بيانات.', false); return; }
+        if (phoneChanged && !/^05[0-9]{8}$/.test(phone)) { say('أدخل رقم جوال صحيحاً من 10 أرقام يبدأ بـ 05.', false); return; }
+        if (emailChanged && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('أدخل بريداً إلكترونياً صحيحاً.', false); return; }
+        if (passChanged) {
+            if (pass.length < 8) { say('كلمة المرور الجديدة يجب أن تكون 8 خانات على الأقل.', false); return; }
+            if (pass !== pass2) { say('كلمتا المرور غير متطابقتين.', false); return; }
+        }
+        const btn = $('pe-save'); btn.disabled = true; say('جاري الحفظ...', true);
+        try {
+            if (emailChanged || passChanged) {
+                if (!cur) { say('أدخل كلمة المرور الحالية لتأكيد التغيير.', false); return; }
+                const { error: reErr } = await sb.auth.signInWithPassword({ email: oldEmail, password: cur });
+                if (reErr) { say('كلمة المرور الحالية غير صحيحة.', false); return; }
+            }
+            const attrs = {};
+            if (phoneChanged) attrs.data = { phone };
+            if (emailChanged) attrs.email = email;
+            if (passChanged) attrs.password = pass;
+            const { error } = await sb.auth.updateUser(attrs);
+            if (error) {
+                console.error(error);
+                const m = String(error.message || '');
+                say(/already|registered/i.test(m) ? 'هذا البريد مستخدم في حساب آخر.' : /same|different/i.test(m) ? 'كلمة المرور الجديدة يجب أن تختلف عن الحالية.' : /weak|password/i.test(m) ? 'كلمة المرور ضعيفة، اختر كلمة أطول فيها حروف وأرقام ورموز.' : 'تعذر حفظ التعديلات، حاول لاحقاً.', false);
+                return;
+            }
+            const { data } = await sb.auth.getUser();
+            if (data?.user) currentUser = data.user;
+            $('profile-email').textContent = currentUser.email || '';
+            fill();
+            say(emailChanged ? 'تم حفظ التعديلات. أرسلنا رابط تأكيد إلى بريدك الجديد، افتحه لإتمام تغيير البريد.' : 'تم حفظ التعديلات بنجاح ✅', true);
+        } catch (err) { console.error(err); say('تعذر حفظ التعديلات، حاول لاحقاً.', false); }
+        finally { btn.disabled = false; }
+    });
 })();
 </script>
 </body>
