@@ -3624,7 +3624,7 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
         };
         const closeCP=()=>{cp.classList.add('hidden');cp.classList.remove('block');document.body.style.overflow='';};
         document.getElementById('contract-open').addEventListener('click',()=>openCP('dev'));
-        document.getElementById('contract-monthly-open').addEventListener('click',()=>openCP('monthly'));
+        document.getElementById('contract-monthly-open')?.addEventListener('click',()=>openCP('monthly'));
         document.getElementById('contract-close').addEventListener('click',closeCP);
         // ---------- النموذج في الصفحة ----------
         const form = $('contract-form'), mount = $('contract-mount'), errEl = $('contract-error');
