@@ -355,6 +355,7 @@ html.dark #contract-login-note{background:#2A2314;border-color:#5a4a2e;color:#E6
 .ctr-steps-row .ctr-step small{font-size:.7rem;line-height:1.4}
 @media(max-width:760px){.ctr-steps-row{grid-template-columns:repeat(2,minmax(0,1fr))}.ctr-compact .ctr-btn{width:100%}.ctr-steps-row .ctr-step small{display:none}.ctr-steps-row .ctr-step{padding:8px 10px}}
 /* ===== الإحصائيات أسفل الصفحة ===== */
+@media(max-width:350px){#nav-info{display:none!important}#navbar>div{padding-inline:8px}}
 .stats-band{padding:clamp(14px,3vw,26px);border-radius:26px;background:linear-gradient(150deg,#2A241A,#141414 60%,#0B0B0B);border:1px solid rgba(201,173,122,.4);box-shadow:0 24px 50px -30px rgba(0,0,0,.55)}
 /* ===== الباقات: شريط سحب متداخل ===== */
 .pk-hint{text-align:center;color:#8C6F42;font-weight:700;font-size:.85rem;margin:-14px 0 6px}
@@ -426,6 +427,14 @@ html.dark #stats{background:#161412;border-color:#3A352D}
 html.dark #stats .hero-stat{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
 html.dark .hero-tile{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.1)!important}
 html.dark .hero-tile:hover{border-color:rgba(201,173,122,.6)!important}
+</style>
+
+<style>
+/* دمج حافة الواجهة الرئيسية مع القسم التالي بتدرّج ناعم */
+#home{--seam:#F8FAFC}
+html.dark #home{--seam:#161412}
+#home::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:clamp(90px,16vw,170px);background:linear-gradient(to bottom,transparent 0%,color-mix(in srgb,var(--seam) 55%,transparent) 55%,var(--seam) 100%);pointer-events:none;z-index:2}
+#home .hero-pattern,#home .hero-orb,#home .hero-dot{z-index:0}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-skybrand-500 selection:text-white overflow-x-hidden">
@@ -3257,7 +3266,58 @@ html.dark .hero-tile:hover{border-color:rgba(201,173,122,.6)!important}
     </script>
 <script>
 (function () {
+    // يضمن أن الترويسة الثابتة لا تغطي أول عنصر في الصفحة مهما كان ارتفاعها
+    const nav = document.getElementById('navbar'), home = document.getElementById('home');
+    if (nav && home) {
+        const fit = () => {
+            const gap = window.innerWidth < 640 ? 40 : 56;
+            home.style.paddingTop = (nav.getBoundingClientRect().bottom + gap) + 'px';
+        };
+        fit();
+        window.addEventListener('resize', fit);
+        window.addEventListener('load', fit);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+        if (window.ResizeObserver) new ResizeObserver(fit).observe(nav);
+        new MutationObserver(fit).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'class'] });
+    }
+})();
+</script>
+<script>
+(function () {
+    // ===== صوت سحب خفيف عند تغيّر البطاقة =====
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let actx = null, noiseBuf = null, lastSfx = 0;
+    function unlockAudio() {
+        if (!AC) return;
+        try {
+            if (!actx) actx = new AC();
+            if (actx.state !== 'running') actx.resume();
+        } catch (e) {}
+    }
+    function swipeSound() {
+        if (!actx || actx.state !== 'running') return;
+        const now = Date.now(); if (now - lastSfx < 90) return; lastSfx = now;
+        try {
+            if (!noiseBuf) {
+                noiseBuf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.25), actx.sampleRate);
+                const d = noiseBuf.getChannelData(0);
+                for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+            }
+            const t = actx.currentTime, src = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = actx.createGain();
+            src.buffer = noiseBuf; bp.type = 'bandpass'; bp.Q.value = 0.9;
+            bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(2600, t + 0.16);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.09, t + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+            src.connect(bp); bp.connect(g); g.connect(actx.destination);
+            src.start(t); src.stop(t + 0.22);
+        } catch (e) {}
+    }
     function carousel(track, startIdx) {
+        let ready = false; setTimeout(() => { ready = true; }, 900);
+        ['touchstart', 'pointerdown', 'wheel'].forEach(ev => track.addEventListener(ev, unlockAudio, { passive: true }));
+        track.parentElement.querySelectorAll('.pk-arrow').forEach(a => a.addEventListener('click', unlockAudio));
+        track.parentElement.parentElement.querySelectorAll('.pk-dots span').forEach(a => a.addEventListener('click', unlockAudio));
         const wrap = track.parentElement, slides = [...track.querySelectorAll('.pk-slide')];
         const dots = [...wrap.parentElement.querySelectorAll('.pk-dots span')];
         const prev = wrap.querySelector('.pk-prev'), next = wrap.querySelector('.pk-next');
@@ -3274,6 +3334,7 @@ html.dark .hero-tile:hover{border-color:rgba(201,173,122,.6)!important}
                 if (Math.abs(d) < bd) { bd = Math.abs(d); best = i; }
             }
             if (best !== cur || !slides[best].classList.contains('on')) {
+                if (best !== cur && ready) swipeSound();
                 cur = best;
                 slides.forEach((sl, i) => sl.classList.toggle('on', i === best));
                 dots.forEach((dt, i) => dt.classList.toggle('on', i === best));
