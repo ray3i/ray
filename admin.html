@@ -2543,7 +2543,9 @@ html.dark #home{--seam:#161412}
 
         async function loadReviews() {
             if (!sb) return;
-            const { data, error } = await sb.rpc('get_reviews');
+            let res = await sb.rpc('get_reviews_public');
+            if (res.error || !res.data || !Array.isArray(res.data.items)) res = await sb.rpc('get_reviews');
+            const { data, error } = res;
             if (error) return console.error(error);
             if (!data.total) return;
             document.getElementById('hero-rating').textContent = `${data.average} / 5`;
@@ -2562,6 +2564,17 @@ html.dark #home{--seam:#161412}
                 author.className = 'text-slate-500 text-xs font-bold mt-3';
                 author.textContent = item.name;
                 card.append(stars, comment, author);
+                if (item.reply) {
+                    const rp = document.createElement('div');
+                    rp.className = 'mt-3 rounded-xl bg-goldbrand-500/10 border border-goldbrand-400/40 p-3';
+                    const rl = document.createElement('p');
+                    rl.className = 'text-xs font-bold text-goldbrand-600 mb-1';
+                    rl.textContent = 'رد مكتب رأي';
+                    const rt = document.createElement('p');
+                    rt.className = 'text-slate-700 text-sm leading-relaxed break-words';
+                    rt.textContent = item.reply;
+                    rp.append(rl, rt); card.append(rp);
+                }
                 return card;
             }));
         }
@@ -3875,9 +3888,17 @@ html.dark #home{--seam:#161412}
     </div>
     <div id="top-customer-body"><p class="text-sm text-slate-500">جاري الحساب...</p></div>
    </section>
+   <section id="activity-card" class="rounded-2xl border border-goldbrand-400/40 bg-white dark:bg-navy-800 p-5 mb-5" aria-labelledby="activity-title">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+     <div class="flex items-center gap-3"><span class="w-11 h-11 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-lg"><i class="fa-solid fa-clock-rotate-left"></i></span><div><h2 id="activity-title" class="font-heading text-lg font-black text-navy-900">آخر النشاطات</h2><p class="text-xs text-slate-500">أحدث ما حدث في المنصة، اضغط على أي سطر لفتح قسمه</p></div></div>
+     <button id="activity-refresh" type="button" class="px-3 py-2 rounded-xl border border-goldbrand-400/50 text-xs font-bold"><i class="fa-solid fa-rotate ml-1"></i>تحديث</button>
+    </div>
+    <div id="activity-body"><p class="text-sm text-slate-500">جاري التحميل...</p></div>
+   </section>
    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
     <button id="admin-open-customers" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-users"></i></span><b class="block text-navy-900 text-lg">العملاء والعقود</b><span class="block text-slate-500 text-sm mt-2">عرض بيانات العملاء والبحث وإدارة العقود وإلغاؤها</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">فتح القسم <i class="fa-solid fa-arrow-left mr-1"></i></span></button>
     <button id="admin-open-subscriptions" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-credit-card"></i></span><b class="block text-navy-900 text-lg">الاشتراكات</b><span class="block text-slate-500 text-sm mt-2">عرض طلبات الاشتراك ومراجعتها وقبولها أو رفضها</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">فتح القسم <i class="fa-solid fa-arrow-left mr-1"></i></span></button>
+    <button id="admin-open-replies" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-comments"></i></span><b class="block text-navy-900 text-lg mb-1">الرد على العملاء</b><span class="text-sm text-slate-500">الرد على التعليقات والتقييمات وعرض ردك في الموقع</span></button>
     <button id="admin-open-manager" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-sliders"></i></span><b class="block text-navy-900 text-lg">إدارة البيانات (تحكم كامل)</b><span class="block text-slate-500 text-sm mt-2">تعديل وحذف الطلبات والاشتراكات والعقود والتقييمات والمستخدمين</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">فتح القسم <i class="fa-solid fa-arrow-left mr-1"></i></span></button>
 <a href="index.html" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-globe"></i></span><b class="block text-navy-900 text-lg">واجهة الموقع</b><span class="block text-slate-500 text-sm mt-2">العودة إلى صفحة منصة رأي الرئيسية</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">زيارة الموقع <i class="fa-solid fa-arrow-left mr-1"></i></span></a>
    </div>
@@ -4020,6 +4041,138 @@ html.dark #home{--seam:#161412}
  btn&&btn.addEventListener('click',()=>load(true));
  new MutationObserver(()=>{if(!dash.classList.contains('hidden')) load(false);}).observe(dash,{attributes:true,attributeFilter:['class']});
  if(!dash.classList.contains('hidden')) load(false);
+})();
+</script>
+
+<script>
+/* ===== بطاقة: آخر النشاطات ===== */
+(function(){
+ const dash=document.getElementById('admin-dashboard'), box=document.getElementById('activity-body'), btn=document.getElementById('activity-refresh');
+ if(!dash||!box) return;
+ let busy=false,last=0;
+ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+ const ST={pending:'قيد المراجعة',accepted:'مقبول',rejected:'مرفوض',sent:'مرسل',signed:'موقّع',cancelled:'ملغي',expired:'منتهي'};
+ function unit(n,one,two,few,many){return n===1?'قبل '+one:n===2?'قبل '+two:n<=10?'قبل '+n+' '+few:'قبل '+n+' '+many;}
+ function ago(t){
+  const m=Math.floor((Date.now()-t)/60000);
+  if(m<1) return 'الآن'; if(m<60) return unit(m,'دقيقة','دقيقتين','دقائق','دقيقة');
+  const h=Math.floor(m/60); if(h<24) return unit(h,'ساعة','ساعتين','ساعات','ساعة');
+  const d=Math.floor(h/24); if(d<7) return unit(d,'يوم','يومين','أيام','يوماً');
+  return new Date(t).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'medium'});
+ }
+ function openTab(label){
+  const m=document.getElementById('admin-open-manager'); if(!m) return; m.click();
+  const t=[...document.querySelectorAll('#am-tabs .am-tab')].find(x=>x.textContent.trim()===label); if(t) t.click();
+ }
+ async function load(force){
+  if(busy||typeof sb==='undefined'||!sb) return;
+  if(!force&&Date.now()-last<30000) return;
+  busy=true;
+  try{
+   const q=t=>sb.rpc('admin_list_rows',{tbl:t,lim:2000});
+   const [r,s,c]=await Promise.all([q('requests'),q('subscriptions'),q('contracts')]);
+   const bad=[r,s,c].find(x=>x.error); if(bad) throw bad.error;
+   const A=x=>Array.isArray(x.data)?x.data:[], ev=[];
+   const T=v=>v?+new Date(v):0;
+   A(r).forEach(x=>{ev.push({t:T(x.created_at),icon:'fa-file-lines',tab:'الطلبات',text:'طلب جديد'+(x.service?': '+x.service:''),who:x.name,st:x.status});});
+   A(s).forEach(x=>{ev.push({t:T(x.created_at),icon:'fa-credit-card',tab:'الاشتراكات',text:'اشتراك جديد'+(x.plan?': '+x.plan:''),who:x.customer_name,st:x.status});
+    if(x.accepted_at) ev.push({t:T(x.accepted_at),icon:'fa-circle-check',tab:'الاشتراكات',text:'تم قبول اشتراك'+(x.plan?': '+x.plan:''),who:x.customer_name});});
+   A(c).forEach(x=>{const cl=x.client&&typeof x.client==='object'?x.client:{};
+    ev.push({t:T(x.created_at),icon:'fa-file-signature',tab:'العقود',text:'عقد جديد'+(x.ref?' '+x.ref:''),who:cl.name,st:x.status});
+    if(x.signed_at) ev.push({t:T(x.signed_at),icon:'fa-pen-nib',tab:'العقود',text:'تم توقيع عقد'+(x.ref?' '+x.ref:''),who:cl.name});});
+   const list=ev.filter(e=>e.t>0).sort((a,b)=>b.t-a.t).slice(0,8);
+   box.replaceChildren();
+   if(!list.length){box.append(el('p','text-sm text-slate-500','لا توجد نشاطات بعد.'));last=Date.now();return;}
+   const ul=el('div','space-y-2');
+   list.forEach(e=>{
+    const b=el('button','w-full flex items-center gap-3 rounded-xl border border-goldbrand-400/25 px-3 py-2 text-right'); b.type='button';
+    b.append(el('i','fa-solid '+e.icon+' text-goldbrand-600'));
+    const mid=el('div','flex-1 min-w-0');
+    mid.append(el('div','text-sm font-bold text-navy-900 truncate',e.text+(e.who?' — '+e.who:'')));
+    mid.append(el('div','text-xs text-slate-500',ago(e.t)+(e.st?' • '+(ST[e.st]||e.st):'')));
+    b.append(mid); b.addEventListener('click',()=>openTab(e.tab)); ul.append(b);
+   });
+   box.append(ul); last=Date.now();
+  }catch(err){
+   console.error(err); const m=(err&&err.message)||String(err);
+   box.replaceChildren(el('p','text-sm text-red-700',/function|schema cache|not authorized/i.test(m)?'تعذر التحميل: صلاحيات الخادم غير مفعّلة. نفّذ ملف admin_full_access.sql في Supabase.':'تعذر التحميل: '+m));
+  }finally{busy=false;}
+ }
+ btn&&btn.addEventListener('click',()=>load(true));
+ new MutationObserver(()=>{if(!dash.classList.contains('hidden')) load(false);}).observe(dash,{attributes:true,attributeFilter:['class']});
+ if(!dash.classList.contains('hidden')) load(false);
+})();
+</script>
+
+<script>
+/* ===== قسم: الرد على العملاء (تعليقات الموقع) ===== */
+(function(){
+ const openBtn=document.getElementById('admin-open-replies'); if(!openBtn) return;
+ const $=id=>document.getElementById(id);
+ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+ const fmtD=v=>{if(!v)return '';const d=new Date(v);return isNaN(d)?'':d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'medium'});};
+ const TPL=['شكراً لك على ثقتك وتقييمك، يسعدنا خدمتك دائماً.','نشكر لك ملاحظتك ونعمل على تحسين خدماتنا باستمرار. يمكنك التواصل معنا لأي استفسار.','نعتذر عن أي إزعاج، ونرجو التواصل معنا لنخدمك بالشكل الأمثل.'];
+ let box=null, rows=[], filter='open', ready=true;
+ function build(){
+  box=el('div','am-overlay'); box.id='am-replies'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
+  const inner=el('div','am-box'), head=el('div','am-head');
+  head.append(el('h3','','الرد على العملاء'));
+  const x=el('button','am-btn','إغلاق'); x.type='button'; x.addEventListener('click',()=>box.classList.remove('open')); head.append(x);
+  const bar=el('div','am-bar');
+  const f1=el('button','am-tab on','بدون رد'), f2=el('button','am-tab','الكل');
+  [f1,f2].forEach((b,i)=>{b.type='button';b.addEventListener('click',()=>{filter=i?'all':'open';f1.classList.toggle('on',!i);f2.classList.toggle('on',!!i);render();});});
+  const rf=el('button','am-btn',''); rf.type='button'; rf.append(el('i','fa-solid fa-rotate'),document.createTextNode(' تحديث')); rf.addEventListener('click',load);
+  bar.append(f1,f2,rf);
+  const st=el('p','am-state'); st.id='am-replies-state'; const list=el('div','am-list'); list.id='am-replies-list'; list.style.gridTemplateColumns='1fr';
+  inner.append(head,bar,st,list); box.append(inner); document.body.append(box);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('open')&&!document.querySelector('#am-modal.open'))box.classList.remove('open');});
+ }
+ async function load(){
+  const st=$('am-replies-state'); $('am-replies-list').replaceChildren(); st.textContent='جاري التحميل...';
+  const res=await sb.rpc('admin_list_rows',{tbl:'reviews',lim:500});
+  if(res.error){const m=res.error.message||'';st.className='am-warn';st.textContent=/function|schema cache|not authorized/i.test(m)?'صلاحيات الخادم غير مفعّلة. نفّذ ملف admin_full_access.sql في Supabase.':'تعذر التحميل: '+m;return;}
+  rows=Array.isArray(res.data)?res.data:[];
+  ready=!rows.length||('admin_reply' in rows[0]);
+  st.className='am-state'; render();
+ }
+ function card(r){
+  const c=el('div','am-card');
+  const top=el('div','row'); top.append(el('b','','★'.repeat(r.rating||0)+'☆'.repeat(5-(r.rating||0))),el('span','',(r.name||'عميل')+(r.created_at?' — '+fmtD(r.created_at):'')));
+  c.append(top);
+  c.append(el('div','row',r.comment?r.comment:'(تقييم بدون تعليق)'));
+  const ta=el('textarea'); ta.maxLength=500; ta.rows=3; ta.value=r.admin_reply||''; ta.placeholder='اكتب ردك هنا...';
+  ta.style.cssText='width:100%;margin-top:8px;padding:9px 12px;border-radius:11px;border:1px solid rgba(174,141,90,.5);background:rgba(174,141,90,.08);color:inherit;font:inherit;font-size:13.5px;direction:rtl;text-align:right;outline:none';
+  const chips=el('div','acts'); chips.style.marginTop='6px';
+  ['شكر','ملاحظة','اعتذار'].forEach((l,i)=>{const b=el('button','am-tab',l);b.type='button';b.addEventListener('click',()=>{ta.value=TPL[i];ta.focus();});chips.append(b);});
+  const acts=el('div','acts'); acts.style.marginTop='8px';
+  const save=el('button','am-btn gold',r.admin_reply?'تحديث الرد':'نشر الرد'); save.type='button';
+  acts.append(save);
+  const err=el('p','am-err hidden');
+  async function send(text,btn){
+   if(!ready){err.textContent='ميزة الرد تحتاج تفعيلاً: نفّذ ملف review_replies.sql في Supabase ثم حدّث الصفحة.';err.classList.remove('hidden');return;}
+   btn.disabled=true; err.classList.add('hidden');
+   const {data,error}=await sb.rpc('admin_reply_review',{review_id:String(r.id),reply:text});
+   btn.disabled=false;
+   if(error||data!==true){err.textContent='تعذر الحفظ: '+(error?error.message:'التقييم غير موجود');err.classList.remove('hidden');return;}
+   load();
+  }
+  save.addEventListener('click',()=>{if(!ta.value.trim()){err.textContent='اكتب نص الرد أولاً.';err.classList.remove('hidden');return;}send(ta.value,save);});
+  if(r.admin_reply){const del=el('button','am-btn red','حذف الرد');del.type='button';del.addEventListener('click',()=>{if(confirm('حذف ردك من الموقع؟'))send('',del);});acts.append(del);}
+  if(r.admin_reply_at){const d=el('span','am-pill','تم الرد '+fmtD(r.admin_reply_at));acts.append(d);}
+  c.append(ta,chips,acts,err); return c;
+ }
+ function render(){
+  const list=$('am-replies-list'); list.replaceChildren();
+  const needs=r=>(r.comment||'').trim()&&!r.admin_reply;
+  const shown=filter==='open'?rows.filter(needs):rows;
+  $('am-replies-state').textContent=(ready?'':'⚠ ميزة الرد غير مفعّلة: نفّذ ملف review_replies.sql في Supabase. — ')+'تعليقات بانتظار الرد: '+rows.filter(needs).length+' — المعروض: '+shown.length;
+  if(!shown.length) list.append(el('p','am-state',filter==='open'?'✔ لا توجد تعليقات بانتظار الرد.':'لا توجد تقييمات بعد.'));
+  shown.forEach(r=>list.append(card(r)));
+ }
+ openBtn.addEventListener('click',()=>{
+  if(typeof isAdmin==='function'&&!isAdmin()){alert('هذه الصفحة مخصصة للمسؤول فقط.');return;}
+  if(!box) build(); box.classList.add('open'); load();
+ });
 })();
 </script>
 
@@ -4174,6 +4327,7 @@ html.dark .am-err { color:#f5b5a8; }
         }
         const edit = el('button', 'am-btn gold', 'تعديل'); edit.type = 'button'; edit.addEventListener('click', () => openEditor(r));
         const del = el('button', 'am-btn red', 'حذف'); del.type = 'button'; del.addEventListener('click', () => removeRow(r));
+        const wab = waButton(r); if (wab) acts.append(wab);
         acts.append(edit, del); c.append(acts);
         return c;
     }
@@ -4188,6 +4342,7 @@ html.dark .am-err { color:#f5b5a8; }
             const t = el('button', u.restricted ? 'am-btn green' : 'am-btn gold', u.restricted ? 'رفع التقييد' : 'تقييد'); t.type = 'button';
             t.addEventListener('click', () => toggleRestrict(u, t)); acts.append(t);
         }
+        const uwa = waButton(u); if (uwa) acts.append(uwa);
         if (!u.is_admin) { const d = el('button', 'am-btn red', 'حذف المستخدم'); d.type = 'button'; d.addEventListener('click', () => removeUser(u)); acts.append(d); }
         c.append(acts); return c;
     }
@@ -4210,6 +4365,69 @@ html.dark .am-err { color:#f5b5a8; }
         const { data, error } = await sb.rpc('admin_delete_row', { tbl: tab.key, pk, pk_val: String(r[pk]) });
         if (error || data !== true) { alert('تعذر الحذف: ' + (error ? errMsg(error) : 'السجل غير موجود')); return; }
         close('am-editor'); load();
+    }
+
+    // ===== مراسلة العميل عبر واتساب =====
+    //#wa-start
+    const WA_TPL = [
+        { k: 'received', t: 'تأكيد استلام الطلب', m: 'السلام عليكم {name}،\nوصلنا طلبك{ref} وهو الآن قيد المراجعة، وسنتواصل معك قريباً بإذن الله.\nمكتب رأي' },
+        { k: 'accepted', t: 'تم قبول الطلب', m: 'السلام عليكم {name}،\nيسعدنا إبلاغك بقبول طلبك{ref}. سنوافيك بالخطوات التالية قريباً.\nمكتب رأي' },
+        { k: 'more', t: 'نحتاج معلومات إضافية', m: 'السلام عليكم {name}،\nبخصوص طلبك{ref}: نحتاج منك بعض المعلومات أو المستندات الإضافية لاستكمال الإجراء. نرجو إرسالها هنا.\nمكتب رأي' },
+        { k: 'renew', t: 'تذكير بتجديد الاشتراك', m: 'السلام عليكم {name}،\nنذكّرك بقرب انتهاء اشتراكك. يسعدنا تجديده لتستمر الخدمة دون انقطاع.\nمكتب رأي' },
+        { k: 'free', t: 'رسالة حرة', m: 'السلام عليكم {name}،\n' }
+    ];
+    function waNumber(v) {
+        let d = String(v || '').replace(/\D/g, '');
+        if (!d) return '';
+        if (d.startsWith('00')) d = d.slice(2);
+        else if (d.length === 10 && d.startsWith('05')) d = '966' + d.slice(1);
+        else if (d.length === 9 && d.startsWith('5')) d = '966' + d;
+        return d.length >= 9 ? d : '';
+    }
+    function waFill(tpl, name, ref) { return tpl.replace(/\{name\}/g, name || '').replace(/\{ref\}/g, ref ? ' رقم ' + ref : ''); }
+    function waUrl(num, text) { return 'https://wa.me/' + num + '?text=' + encodeURIComponent(text); }
+    //#wa-end
+    function contactOf(r) {
+        const c = r.client && typeof r.client === 'object' ? r.client : {};
+        return { name: r.name || r.customer_name || c.name || '', phone: r.phone || c.phone || '', ref: r.ref || '' };
+    }
+    function waButton(r) {
+        const ct = contactOf(r);
+        if (!waNumber(ct.phone)) return null;
+        const b = el('button', 'am-btn green', 'واتساب'); b.type = 'button';
+        b.addEventListener('click', () => openWa(ct)); return b;
+    }
+    let waBox = null;
+    function openWa(ct) {
+        if (!waBox) {
+            waBox = el('div', 'am-overlay am-top'); waBox.id = 'am-wa'; waBox.setAttribute('role', 'dialog'); waBox.setAttribute('aria-modal', 'true');
+            const box = el('div', 'am-box sm'), head = el('div', 'am-head');
+            head.append(el('h3', '', 'مراسلة العميل عبر واتساب'));
+            const x = el('button', 'am-btn', 'إلغاء'); x.type = 'button'; x.addEventListener('click', () => waBox.classList.remove('open')); head.append(x);
+            const form = el('div', 'am-form');
+            const f1 = el('div', 'am-field'), l1 = el('label', '', 'القالب'); l1.htmlFor = 'am-wa-tpl';
+            const sel = el('select'); sel.id = 'am-wa-tpl';
+            WA_TPL.forEach(t => { const o = el('option', '', t.t); o.value = t.k; sel.append(o); });
+            f1.append(l1, sel);
+            const f2 = el('div', 'am-field'), l2 = el('label', '', 'نص الرسالة (يمكنك تعديله)'); l2.htmlFor = 'am-wa-text';
+            const ta = el('textarea'); ta.id = 'am-wa-text'; ta.style.cssText = 'direction:rtl;text-align:right;font-family:inherit;min-height:150px';
+            f2.append(l2, ta);
+            const who = el('p', 'am-state'); who.id = 'am-wa-who';
+            const go = el('button', 'am-btn green', 'فتح واتساب وإرسال'); go.type = 'button'; go.id = 'am-wa-go';
+            form.append(who, f1, f2, go); box.append(head, form); waBox.append(box); document.body.append(waBox);
+            sel.addEventListener('change', () => { const t = WA_TPL.find(z => z.k === sel.value); ta.value = waFill(t.m, waBox._ct.name, waBox._ct.ref); });
+            go.addEventListener('click', () => {
+                const num = waNumber(waBox._ct.phone); if (!num) return;
+                const a = document.createElement('a'); a.href = waUrl(num, ta.value); a.target = '_blank'; a.rel = 'noopener';
+                document.body.append(a); a.click(); a.remove();
+            });
+        }
+        waBox._ct = ct;
+        $('am-wa-who').textContent = (ct.name || 'العميل') + ' — ' + ct.phone;
+        const dflt = tab.key === 'subscriptions' ? 'renew' : tab.key === 'requests' ? 'received' : 'free';
+        $('am-wa-tpl').value = dflt;
+        $('am-wa-text').value = waFill(WA_TPL.find(z => z.k === dflt).m, ct.name, ct.ref);
+        waBox.classList.add('open');
     }
 
     // ===== تصدير إلى Excel (CSV) =====
@@ -4332,7 +4550,7 @@ html.dark .am-err { color:#f5b5a8; }
     $('am-editor-close').addEventListener('click', () => close('am-editor'));
     $('am-save').addEventListener('click', save);
     $('am-delete').addEventListener('click', () => editing && removeRow(editing));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('am-editor').classList.contains('open')) close('am-editor'); else close('am-modal'); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (waBox && waBox.classList.contains('open')) waBox.classList.remove('open'); else if ($('am-editor').classList.contains('open')) close('am-editor'); else close('am-modal'); } });
 })();
 </script>
 </body>
