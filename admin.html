@@ -3905,6 +3905,7 @@ html.dark #home{--seam:#161412}
     <button id="admin-open-customers" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-users"></i></span><b class="block text-navy-900 text-lg">العملاء والعقود</b><span class="block text-slate-500 text-sm mt-2">عرض بيانات العملاء والبحث وإدارة العقود وإلغاؤها</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">فتح القسم <i class="fa-solid fa-arrow-left mr-1"></i></span></button>
     <button id="admin-open-subscriptions" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-credit-card"></i></span><b class="block text-navy-900 text-lg">الاشتراكات</b><span class="block text-slate-500 text-sm mt-2">عرض طلبات الاشتراك ومراجعتها وقبولها أو رفضها</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">فتح القسم <i class="fa-solid fa-arrow-left mr-1"></i></span></button>
     <button id="admin-open-replies" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-comments"></i></span><b class="block text-navy-900 text-lg mb-1">الرد على العملاء</b><span class="text-sm text-slate-500">الرد على التعليقات والتقييمات وعرض ردك في الموقع</span></button>
+    <button id="admin-open-loyalty" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-stamp"></i></span><b class="block text-navy-900 text-lg">بطاقات الولاء</b><span class="block text-slate-500 text-sm mt-2">عرض بطاقة كل عميل وتفاصيل الأختام والمكافآت</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">فتح القسم <i class="fa-solid fa-arrow-left mr-1"></i></span></button>
     <button id="admin-open-manager" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-sliders"></i></span><b class="block text-navy-900 text-lg">إدارة البيانات (تحكم كامل)</b><span class="block text-slate-500 text-sm mt-2">تعديل وحذف الطلبات والاشتراكات والعقود والتقييمات والمستخدمين</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">فتح القسم <i class="fa-solid fa-arrow-left mr-1"></i></span></button>
 <a href="index.html" class="admin-tile rounded-2xl p-6 text-right"><span class="w-12 h-12 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-globe"></i></span><b class="block text-navy-900 text-lg">واجهة الموقع</b><span class="block text-slate-500 text-sm mt-2">العودة إلى صفحة منصة رأي الرئيسية</span><span class="block text-goldbrand-600 text-sm font-bold mt-4">زيارة الموقع <i class="fa-solid fa-arrow-left mr-1"></i></span></a>
    </div>
@@ -4174,6 +4175,99 @@ html.dark #home{--seam:#161412}
   $('am-replies-state').textContent=(ready?'':'⚠ ميزة الرد غير مفعّلة: نفّذ ملف review_replies.sql في Supabase. — ')+'تعليقات بانتظار الرد: '+rows.filter(needs).length+' — المعروض: '+shown.length;
   if(!shown.length) list.append(el('p','am-state',filter==='open'?'✔ لا توجد تعليقات بانتظار الرد.':'لا توجد تقييمات بعد.'));
   shown.forEach(r=>list.append(card(r)));
+ }
+ openBtn.addEventListener('click',()=>{
+  if(typeof isAdmin==='function'&&!isAdmin()){alert('هذه الصفحة مخصصة للمسؤول فقط.');return;}
+  if(!box) build(); box.classList.add('open'); load();
+ });
+})();
+</script>
+
+<script>
+/* ===== قسم: بطاقات الولاء (محسوبة من الطلبات والاشتراكات والعقود) ===== */
+(function(){
+ const openBtn=document.getElementById('admin-open-loyalty'); if(!openBtn) return;
+ const $=id=>document.getElementById(id);
+ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+ const fmtD=v=>{if(!v)return '—';const d=new Date(v);return isNaN(d)?'—':d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'medium'});};
+ const CARD=10; /* عدد الأختام لإكمال البطاقة الواحدة */
+ const TYPE={requests:'طلب',subscriptions:'اشتراك',contracts:'عقد'};
+ let box=null, customers=[], q='';
+ function build(){
+  box=el('div','am-overlay'); box.id='am-loyalty'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
+  const inner=el('div','am-box'), head=el('div','am-head');
+  head.append(el('h3','','بطاقات الولاء'));
+  const x=el('button','am-btn','إغلاق'); x.type='button'; x.addEventListener('click',()=>box.classList.remove('open')); head.append(x);
+  const bar=el('div','am-bar');
+  const inp=el('input'); inp.type='search'; inp.placeholder='بحث بالاسم أو الجوال أو البريد...';
+  inp.style.cssText='flex:1;min-width:180px;padding:8px 12px;border-radius:11px;border:1px solid rgba(174,141,90,.5);background:rgba(174,141,90,.08);color:inherit;font:inherit;font-size:13.5px;direction:rtl;outline:none';
+  inp.addEventListener('input',()=>{q=inp.value.trim().toLowerCase();render();});
+  const rf=el('button','am-btn',''); rf.type='button'; rf.append(el('i','fa-solid fa-rotate'),document.createTextNode(' تحديث')); rf.addEventListener('click',load);
+  bar.append(inp,rf);
+  const st=el('p','am-state'); st.id='am-loyalty-state';
+  const list=el('div','am-list'); list.id='am-loyalty-list'; list.style.gridTemplateColumns='repeat(auto-fill,minmax(300px,1fr))';
+  const note=el('p','am-state','القاعدة: كل طلب مقبول أو اشتراك مقبول أو عقد موقّع = ختم واحد، وكل '+CARD+' أختام = بطاقة مكتملة ومكافأة.');
+  inner.append(head,bar,st,note,list); box.append(inner); document.body.append(box);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('open')&&!document.querySelector('#am-modal.open'))box.classList.remove('open');});
+ }
+ const nameOf=u=>{if(!u)return 'عميل';const m=u.user_metadata||u.meta||{};return u.name||u.full_name||m.full_name||m.name||(u.email?u.email.split('@')[0]:'عميل');};
+ async function load(){
+  const st=$('am-loyalty-state'), list=$('am-loyalty-list'); list.replaceChildren(); st.className='am-state'; st.textContent='جاري التحميل...';
+  try{
+   const t=n=>sb.rpc('admin_list_rows',{tbl:n,lim:5000});
+   const [u,r,s,c]=await Promise.all([sb.rpc('admin_list_users'),t('requests'),t('subscriptions'),t('contracts')]);
+   const bad=[u,r,s,c].find(x=>x.error); if(bad) throw bad.error;
+   const users=new Map((Array.isArray(u.data)?u.data:[]).map(x=>[String(x.id),x]));
+   const map=new Map();
+   const add=(rows,key,ok,label)=>(Array.isArray(rows)?rows:[]).forEach(row=>{
+    if(!row.user_id) return;
+    const id=String(row.user_id); let e=map.get(id);
+    if(!e){e={id,u:users.get(id),stamps:[],pending:0};map.set(id,e);}
+    if(ok(row)) e.stamps.push({type:key,label:label(row),at:row.created_at||row.signed_at,ref:row.ref});
+    else if(row.status==='pending'||row.status==='sent') e.pending++;
+   });
+   add(r.data,'requests',x=>x.status==='accepted',x=>[x.service,x.service_type].filter(Boolean).join(' - ')||'طلب خدمة');
+   add(s.data,'subscriptions',x=>x.status==='accepted',x=>x.plan?'باقة '+x.plan:'اشتراك');
+   add(c.data,'contracts',x=>x.status==='signed',x=>'عقد '+(x.ref||''));
+   customers=[...map.values()].filter(e=>!(e.u&&e.u.is_admin));
+   customers.forEach(e=>{e.stamps.sort((a,b)=>new Date(a.at||0)-new Date(b.at||0));});
+   customers.sort((a,b)=>b.stamps.length-a.stamps.length);
+   render();
+  }catch(err){
+   const m=(err&&err.message)||String(err);
+   st.className='am-warn'; st.textContent=/function|schema cache|not authorized/i.test(m)?'صلاحيات الخادم غير مفعّلة. نفّذ ملف admin_full_access.sql في Supabase.':'تعذر التحميل: '+m;
+  }
+ }
+ function card(e){
+  const c=el('div','am-card'), total=e.stamps.length, done=Math.floor(total/CARD), cur=total%CARD;
+  const top=el('div','row'); top.append(el('b','',nameOf(e.u)),el('span','am-pill',total+' ختم'));
+  c.append(top);
+  if(e.u&&(e.u.email||e.u.phone)) c.append(el('div','row',[e.u.phone,e.u.email].filter(Boolean).join(' — ')));
+  /* البطاقة: شبكة من 10 خانات */
+  const grid=el('div',''); grid.style.cssText='display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0;padding:10px;border-radius:14px;border:1px dashed rgba(174,141,90,.7);background:rgba(174,141,90,.07)';
+  for(let i=0;i<CARD;i++){
+   const on=i<cur, d=el('span','');
+   d.style.cssText='aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;border:2px solid rgba(174,141,90,.6);'+(on?'background:#AE8D5A;color:#111;':'color:rgba(174,141,90,.45);');
+   d.append(el('i',on?'fa-solid fa-stamp':'fa-regular fa-circle')); if(!on) d.firstChild.className='fa-solid fa-star'; grid.append(d);
+  }
+  c.append(grid);
+  const sum=el('div','row','البطاقة الحالية: '+cur+' / '+CARD+' — بطاقات مكتملة: '+done+(e.pending?' — بانتظار المراجعة: '+e.pending:''));
+  c.append(sum);
+  if(done) c.append(el('div','row','🎁 مكافآت مستحقة: '+done));
+  const det=el('details',''); det.style.marginTop='8px';
+  det.append(el('summary','','تفاصيل الأختام ('+total+')'));
+  if(!total) det.append(el('p','am-state','لا توجد أختام بعد.'));
+  e.stamps.forEach((s,i)=>{const r=el('div','row','#'+(i+1)+' — '+TYPE[s.type]+': '+s.label+' — '+fmtD(s.at));r.style.fontSize='12.5px';det.append(r);});
+  c.append(det); return c;
+ }
+ function render(){
+  const list=$('am-loyalty-list'); list.replaceChildren();
+  const hit=e=>{if(!q)return true;const u=e.u||{};return [nameOf(u),u.email,u.phone].filter(Boolean).join(' ').toLowerCase().includes(q);};
+  const shown=customers.filter(hit);
+  const st=$('am-loyalty-state'); st.className='am-state';
+  st.textContent='العملاء: '+customers.length+' — إجمالي الأختام: '+customers.reduce((a,e)=>a+e.stamps.length,0)+' — المعروض: '+shown.length;
+  if(!shown.length) list.append(el('p','am-state','لا يوجد عملاء مطابقون.'));
+  shown.forEach(e=>list.append(card(e)));
  }
  openBtn.addEventListener('click',()=>{
   if(typeof isAdmin==='function'&&!isAdmin()){alert('هذه الصفحة مخصصة للمسؤول فقط.');return;}
