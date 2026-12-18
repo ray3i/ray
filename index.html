@@ -3152,7 +3152,7 @@ html.dark #home{--seam:#161412}
         const PROVIDER = { name: 'مكتب رأي', rep: 'صالح الشريف', addr: 'حائل، المملكة العربية السعودية', phone: '0552300605', email: 'raycn3ii@gmail.com', cr: '', bank: '', iban: '' };
         const $ = id => document.getElementById(id);
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const STATUS = { sent: 'مرسل · بانتظار اعتماد المكتب', signed: 'موقّع ومعتمد ✅', rejected: 'مرفوض ❌' };
+        const STATUS = { sent: 'مرسل · بانتظار اعتماد المكتب', signed: 'موقّع ومعتمد ✅', rejected: 'مرفوض ❌', cancelled: 'ملغي' };
         const logo = () => document.querySelector('#navbar img')?.src || '';
         const nf = n => Number.isFinite(n) ? n.toLocaleString('en-US') : '';
         const fdate = v => new Date(v).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -3394,6 +3394,10 @@ html.dark #home{--seam:#161412}
   <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
     <div class="flex items-center justify-between gap-3 mb-5"><h3 class="font-heading text-xl font-black text-navy-900">صفحة المسؤول – عقود العملاء</h3><button type="button" id="contracts-admin-close" class="px-3 py-2 rounded-lg bg-slate-100">إغلاق</button></div>
     <p id="contracts-admin-state" class="text-sm text-slate-500 mb-3"></p>
+    <div class="mb-4">
+      <label for="contracts-admin-search" class="block text-sm font-bold text-navy-900 mb-2">البحث عن عميل أو عقد</label>
+      <input id="contracts-admin-search" type="search" placeholder="الاسم، رقم العقد، الجوال، البريد الإلكتروني..." class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-goldbrand-500">
+    </div>
     <div id="contracts-admin-list" class="space-y-3"></div>
   </div>
 </div>`);
@@ -3429,11 +3433,37 @@ html.dark #home{--seam:#161412}
 
         const card = (row, who) => {
             const c = document.createElement('div'); c.className = 'rounded-2xl border border-slate-200 p-4';
-            const lines = [[row.ref, 'font-bold text-skybrand-500'], [who ? `${row.client?.c_name || ''} — ${row.client?.site_name || ''}` : (row.client?.site_name || 'عقد تطوير موقع'), 'text-sm text-navy-900 mt-1'], [`تاريخ الإرسال: ${fdate(row.created_at)}`, 'text-xs text-slate-500 mt-1'], [`الحالة: ${STATUS[row.status] || row.status}`, 'text-sm font-bold text-navy-900 mt-1']];
+            const client = row.client || {};
+            const lines = [[row.ref, 'font-bold text-skybrand-500'], [who ? `${client.c_name || 'عميل غير محدد'} — ${client.site_name || 'بدون اسم منشأة'}` : (client.site_name || 'عقد تطوير موقع'), 'text-sm text-navy-900 mt-1'], [`تاريخ الإرسال: ${fdate(row.created_at)}`, 'text-xs text-slate-500 mt-1'], [`الحالة: ${STATUS[row.status] || row.status}`, 'text-sm font-bold text-navy-900 mt-1']];
             lines.forEach(([t, cls]) => { const p = document.createElement('p'); p.textContent = t; p.className = cls; c.append(p); });
+            if (who) {
+                const details = document.createElement('div');
+                details.className = 'grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 mt-3 p-3 rounded-xl bg-slate-50 text-sm';
+                const fields = [
+                    ['رقم الهوية / السجل التجاري', client.c_id], ['جوال العميل', client.c_phone],
+                    ['البريد الإلكتروني', client.c_email], ['عنوان العميل', client.c_addr],
+                    ['الممثل النظامي', client.c_rep], ['مدينة التوقيع', client.city],
+                    ['اسم الموقع / المنشأة', client.site_name], ['تاريخ العقد', client.contract_date ? fdate(client.contract_date) : '']
+                ];
+                fields.forEach(([label, value]) => {
+                    if (value === undefined || value === null || String(value).trim() === '') return;
+                    const item = document.createElement('p');
+                    const strong = document.createElement('b'); strong.textContent = label + ': ';
+                    const span = document.createElement('span'); span.textContent = String(value);
+                    item.append(strong, span); details.append(item);
+                });
+                if (details.childElementCount) c.append(details);
+            }
             if (row.status === 'signed') { c.append(renewBlock(row, !who)); tickCountdown(); }
-            const b = document.createElement('button'); b.type = 'button'; b.textContent = 'عرض العقد'; b.className = 'mt-3 px-5 py-2 rounded-lg bg-navy-900 text-white font-bold text-sm cursor-pointer';
-            b.addEventListener('click', () => openViewer(row)); c.append(b);
+            const actions = document.createElement('div'); actions.className = 'flex flex-wrap gap-2 mt-3';
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = 'عرض العقد'; b.className = 'px-5 py-2 rounded-lg bg-navy-900 text-white font-bold text-sm cursor-pointer';
+            b.addEventListener('click', () => openViewer(row)); actions.append(b);
+            if (who && ['sent', 'signed'].includes(row.status)) {
+                const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'إلغاء العقد';
+                cancel.className = 'px-5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-sm cursor-pointer';
+                cancel.addEventListener('click', () => cancelContract(row, cancel)); actions.append(cancel);
+            }
+            c.append(actions);
             return c;
         };
         async function loadMine() {
@@ -3454,14 +3484,48 @@ html.dark #home{--seam:#161412}
                 return row;
             }));
         }
+        let adminContractRows = [];
+        function renderAdminContracts() {
+            const list = $('contracts-admin-list');
+            const q = ($('contracts-admin-search')?.value || '').trim().toLowerCase();
+            const filtered = adminContractRows.filter(row => {
+                const c = row.client || {};
+                const haystack = [row.ref, row.status, c.c_name, c.c_id, c.c_phone, c.c_email, c.c_addr, c.c_rep, c.site_name]
+                    .filter(Boolean).join(' ').toLowerCase();
+                return haystack.includes(q);
+            });
+            list.replaceChildren(...filtered.map(r => card(r, true)));
+            if (!filtered.length) {
+                const empty = document.createElement('p'); empty.className = 'text-sm text-slate-500 text-center py-6';
+                empty.textContent = q ? 'لا توجد نتائج مطابقة للبحث.' : 'لا توجد عقود مسجلة.';
+                list.append(empty);
+            }
+        }
+        async function cancelContract(row, button) {
+            if (!isAdmin() || !row?.id) return;
+            if (!confirm(`هل أنت متأكد من إلغاء العقد ${row.ref}؟ لا يمكن التراجع عن هذا الإجراء من هذه الصفحة.`)) return;
+            button.disabled = true; button.textContent = 'جارٍ الإلغاء...';
+            const { data, error } = await sb.from('contracts').update({ status: 'cancelled' }).eq('id', row.id).in('status', ['sent', 'signed']).select('id');
+            if (error || !data?.length) {
+                console.error(error);
+                alert('تعذر إلغاء العقد. تحقق من صلاحيات المسؤول واتصال قاعدة البيانات.');
+                button.disabled = false; button.textContent = 'إلغاء العقد'; return;
+            }
+            await loadAdmin();
+            loadMine();
+            if (current?.id === row.id) hide(viewer);
+        }
         async function loadAdmin() {
             const list = $('contracts-admin-list'), st = $('contracts-admin-state');
             st.textContent = 'جاري تحميل العقود...'; list.replaceChildren();
+            if (!sb || !isAdmin()) { st.textContent = 'هذه الصفحة مخصصة للمسؤول فقط.'; return; }
             const { data, error } = await sb.from('contracts').select('id,ref,client,status,created_at,signed_at').order('created_at', { ascending: false });
-            if (error) { console.error(error); st.textContent = 'تعذر تحميل العقود. نفّذ ملف contracts.sql في Supabase.'; return; }
-            st.textContent = `إجمالي العقود: ${data.length}`;
-            list.replaceChildren(...data.map(r => card(r, true)));
+            if (error) { console.error(error); st.textContent = 'تعذر تحميل العقود. تحقق من إعداد contracts.sql وصلاحيات المسؤول.'; return; }
+            adminContractRows = data || [];
+            st.textContent = `إجمالي العقود والعملاء: ${adminContractRows.length}`;
+            renderAdminContracts();
         }
+        $('contracts-admin-search').addEventListener('input', renderAdminContracts);
         $('contracts-admin-close').addEventListener('click', () => hide($('contracts-admin-modal')));
 
         // ---------- إضافة «عقودي» وزر المسؤول إلى الملف الشخصي ----------
