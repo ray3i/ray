@@ -4042,7 +4042,7 @@ html.dark .am-err { color:#f5b5a8; }
         const acts = el('div', 'acts');
         if (u.restricted) { c.style.borderColor = '#b3261e'; const p = el('span', 'am-pill', 'مقيّد'); p.style.background = 'rgba(179,38,30,.18)'; p.style.color = '#b3261e'; acts.append(p); }
         if (u.is_admin) acts.append(el('span', 'am-pill', 'مسؤول'));
-        else if (restrictOK) {
+        else {
             const t = el('button', u.restricted ? 'am-btn green' : 'am-btn gold', u.restricted ? 'رفع التقييد' : 'تقييد'); t.type = 'button';
             t.addEventListener('click', () => toggleRestrict(u, t)); acts.append(t);
         }
@@ -4071,6 +4071,7 @@ html.dark .am-err { color:#f5b5a8; }
     }
 
     async function toggleRestrict(u, btn) {
+        if (!restrictOK) { alert('ميزة التقييد تحتاج تفعيلاً أولاً: افتح Supabase ثم SQL Editor، والصق محتوى ملف restrict_users.sql وشغّله، ثم حدّث هذه الصفحة.'); return; }
         const make = !u.restricted, who = u.email || u.name || '';
         if (!confirm(make ? 'تقييد حساب ' + who + '؟ سيتم تسجيل خروجه ولن يستطيع الدخول حتى ترفع التقييد.' : 'رفع التقييد عن ' + who + '؟')) return;
         btn.disabled = true;
