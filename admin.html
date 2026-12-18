@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>منصة رأي | لوحة الإدارة</title>
+    <meta name="theme-color" content="#141414">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="إدارة رأي">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
     
     <!-- خطوط Google Fonts العربية (Tajawal & Cairo) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3841,6 +3849,7 @@ html.dark #home{--seam:#161412}
    <div class="flex flex-wrap items-center gap-4">
     <div class="w-14 h-14 rounded-2xl flex items-center justify-center border border-goldbrand-400/50 bg-goldbrand-500/15 text-goldbrand-300 text-2xl"><i class="fa-solid fa-crown"></i></div>
     <div class="flex-1"><p class="text-goldbrand-300 text-sm font-bold mb-1">منصة رأي</p><h1 class="font-heading text-2xl sm:text-3xl font-black">لوحة الإدارة</h1><p id="admin-welcome" class="text-slate-300 text-sm mt-2">إدارة العملاء والعقود والاشتراكات من مكان واحد</p></div>
+    <button id="admin-theme" type="button" class="px-4 py-2 rounded-xl border border-white/20 text-sm font-bold hover:bg-white/10" aria-label="تبديل الوضع الليلي والنهاري"><i class="fa-solid fa-moon ml-2"></i><span>ليلي</span></button>
     <button id="admin-logout" class="px-4 py-2 rounded-xl border border-white/20 text-sm font-bold hover:bg-white/10"><i class="fa-solid fa-right-from-bracket ml-2"></i>تسجيل الخروج</button>
    </div>
   </header>
@@ -3852,6 +3861,13 @@ html.dark #home{--seam:#161412}
   </div>
   <div id="admin-dashboard" class="hidden">
    <div class="flex flex-wrap items-center justify-between gap-3 mb-5"><div><h2 class="font-heading text-xl font-black text-navy-900">مركز التحكم</h2><p class="text-sm text-slate-500 mt-1">اختر القسم الذي تريد إدارته</p></div><span class="px-3 py-2 rounded-full bg-goldbrand-500/15 text-goldbrand-600 text-xs font-bold"><i class="fa-solid fa-shield-halved ml-1"></i>وصول المسؤول</span></div>
+   <section id="todo-card" class="rounded-2xl border border-goldbrand-400/40 bg-white dark:bg-navy-800 p-5 mb-5" aria-labelledby="todo-title">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+     <div class="flex items-center gap-3"><span class="w-11 h-11 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-lg"><i class="fa-solid fa-bell-concierge"></i></span><div><h2 id="todo-title" class="font-heading text-lg font-black text-navy-900">يحتاج إجراءً الآن</h2><p class="text-xs text-slate-500">اضغط على أي خانة لفتح القسم مباشرة</p></div></div>
+     <button id="todo-refresh" type="button" class="px-3 py-2 rounded-xl border border-goldbrand-400/50 text-xs font-bold"><i class="fa-solid fa-rotate ml-1"></i>تحديث</button>
+    </div>
+    <div id="todo-body" class="grid grid-cols-2 lg:grid-cols-4 gap-3"><p class="text-sm text-slate-500 col-span-full">جاري الحساب...</p></div>
+   </section>
    <section id="top-customer" class="rounded-2xl border border-goldbrand-400/40 bg-white dark:bg-navy-800 p-5 mb-5" aria-labelledby="top-customer-title">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
      <div class="flex items-center gap-3"><span class="w-11 h-11 rounded-xl bg-goldbrand-500/15 text-goldbrand-600 flex items-center justify-center text-lg"><i class="fa-solid fa-crown"></i></span><div><h2 id="top-customer-title" class="font-heading text-lg font-black text-navy-900">العميل الأكثر استخداماً للموقع</h2><p class="text-xs text-slate-500">يُحسب من مجموع الطلبات والاشتراكات والعقود لكل حساب (بدون حساب المسؤول)</p></div></div>
@@ -3880,6 +3896,16 @@ html.dark #home{--seam:#161412}
  function showAccess(text){access.classList.remove('hidden');dashboard.classList.add('hidden');msg.textContent=text||'يلزم تسجيل الدخول بحساب المسؤول للوصول إلى هذه الصفحة.';}
  function showDashboard(user){if((user?.email||'').toLowerCase()!==email){showAccess(user?'هذا الحساب لا يملك صلاحية المسؤول. سجّل الدخول بحساب المسؤول.':undefined);return;}access.classList.add('hidden');dashboard.classList.remove('hidden');document.getElementById('admin-welcome').textContent='مرحباً بك — '+(user.user_metadata?.name||user.email);}
  document.getElementById('admin-login').addEventListener('click',()=>{if(typeof setAuthMode==='function')setAuthMode(false);if(typeof openAuthModal==='function')openAuthModal();else document.getElementById('auth-modal')?.classList.replace('hidden','flex');});
+ (function(){
+  const b=document.getElementById('admin-theme'); if(!b) return;
+  const paint=()=>{const d=document.documentElement.classList.contains('dark');
+   b.querySelector('i').className='fa-solid '+(d?'fa-sun':'fa-moon')+' ml-2';
+   b.querySelector('span').textContent=d?'نهاري':'ليلي';
+   b.setAttribute('aria-label',d?'التبديل إلى الوضع النهاري':'التبديل إلى الوضع الليلي');
+   const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',d?'#141414':'#FAF7F1');};
+  b.addEventListener('click',()=>{const d=document.documentElement.classList.toggle('dark');try{localStorage.setItem('ray-theme',d?'dark':'light');}catch(e){}paint();});
+  paint();
+ })();
  document.getElementById('admin-logout').addEventListener('click',()=>document.getElementById('logout-button')?.click());
  document.getElementById('admin-open-customers').addEventListener('click',()=>document.getElementById('admin-contracts-button')?.click());
  document.getElementById('admin-open-subscriptions').addEventListener('click',()=>document.getElementById('admin-page-button')?.click());
@@ -3947,6 +3973,56 @@ html.dark #home{--seam:#161412}
 })();
 </script>
 
+<script>
+/* ===== بطاقة: يحتاج إجراءً الآن ===== */
+(function(){
+ const dash=document.getElementById('admin-dashboard'), box=document.getElementById('todo-body'), btn=document.getElementById('todo-refresh');
+ if(!dash||!box) return;
+ let busy=false,last=0;
+ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+ const DAY=86400000;
+ function openTab(label){
+  const m=document.getElementById('admin-open-manager'); if(!m) return; m.click();
+  const t=[...document.querySelectorAll('#am-tabs .am-tab')].find(x=>x.textContent.trim()===label); if(t) t.click();
+ }
+ function tile(icon,n,label,tabLabel){
+  const hot=n>0, b=el('button','rounded-xl border p-3 text-right transition '+(hot?'border-goldbrand-500 bg-goldbrand-500/10':'border-goldbrand-400/30 opacity-70'));
+  b.type='button';
+  const top=el('div','flex items-center justify-between mb-1'); const i=el('i','fa-solid '+icon+' '+(hot?'text-goldbrand-600':'text-slate-400')); top.append(i,el('span','text-2xl font-black text-navy-900',String(n)));
+  b.append(top,el('div','text-xs font-bold text-slate-600',label));
+  b.addEventListener('click',()=>openTab(tabLabel)); return b;
+ }
+ async function load(force){
+  if(busy||typeof sb==='undefined'||!sb) return;
+  if(!force&&Date.now()-last<30000) return;
+  busy=true;
+  try{
+   const q=t=>sb.rpc('admin_list_rows',{tbl:t,lim:2000});
+   const [r,s,c]=await Promise.all([q('requests'),q('subscriptions'),q('contracts')]);
+   const bad=[r,s,c].find(x=>x.error); if(bad) throw bad.error;
+   const A=x=>Array.isArray(x.data)?x.data:[], now=Date.now();
+   const reqPending=A(r).filter(x=>x.status==='pending').length;
+   const subPending=A(s).filter(x=>x.status==='pending').length;
+   const subExpiring=A(s).filter(x=>{if(x.status!=='accepted'||!x.expires_at)return false;const t=+new Date(x.expires_at);return t>=now&&t-now<=7*DAY;}).length;
+   const conSent=A(c).filter(x=>x.status==='sent').length;
+   box.replaceChildren(
+    tile('fa-file-lines',reqPending,'طلبات بانتظار المراجعة','الطلبات'),
+    tile('fa-credit-card',subPending,'اشتراكات بانتظار القبول','الاشتراكات'),
+    tile('fa-hourglass-half',subExpiring,'اشتراكات تنتهي خلال 7 أيام','الاشتراكات'),
+    tile('fa-file-signature',conSent,'عقود بانتظار التوقيع','العقود'));
+   if(!(reqPending+subPending+subExpiring+conSent)){const ok=el('p','text-sm font-bold text-emerald-600 col-span-full','✔ لا يوجد شيء معلّق الآن.');box.append(ok);}
+   last=Date.now();
+  }catch(err){
+   console.error(err); const m=(err&&err.message)||String(err);
+   box.replaceChildren(el('p','text-sm text-red-700 col-span-full',/function|schema cache|not authorized/i.test(m)?'تعذر الحساب: صلاحيات الخادم غير مفعّلة. نفّذ ملف admin_full_access.sql في Supabase.':'تعذر الحساب: '+m));
+  }finally{busy=false;}
+ }
+ btn&&btn.addEventListener('click',()=>load(true));
+ new MutationObserver(()=>{if(!dash.classList.contains('hidden')) load(false);}).observe(dash,{attributes:true,attributeFilter:['class']});
+ if(!dash.classList.contains('hidden')) load(false);
+})();
+</script>
+
 <style id="am-style">
 /* ===== إدارة البيانات (تحكم كامل) ===== */
 .am-overlay { position:fixed; inset:0; z-index:95; display:none; align-items:flex-start; justify-content:center; padding:16px; background:rgba(11,11,11,.82); backdrop-filter:blur(4px); overflow-y:auto; }
@@ -3999,7 +4075,7 @@ html.dark .am-err { color:#f5b5a8; }
     <div class="am-head"><h3><i class="fa-solid fa-sliders"></i> إدارة البيانات — تحكم كامل</h3><button type="button" id="am-close" class="am-btn">إغلاق</button></div>
     <div id="am-server" class="hidden"></div>
     <div id="am-tabs" class="am-tabs"></div>
-    <div class="am-bar"><input id="am-search" class="am-search" type="search" placeholder="بحث في كل الحقول..."><button type="button" id="am-refresh" class="am-btn"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
+    <div class="am-bar"><input id="am-search" class="am-search" type="search" placeholder="بحث في كل الحقول..."><button type="button" id="am-refresh" class="am-btn"><i class="fa-solid fa-rotate"></i> تحديث</button><button type="button" id="am-export" class="am-btn gold"><i class="fa-solid fa-file-csv"></i> تصدير Excel</button></div>
     <p id="am-state" class="am-state"></p>
     <div id="am-list" class="am-list"></div>
   </div>
@@ -4136,6 +4212,47 @@ html.dark .am-err { color:#f5b5a8; }
         close('am-editor'); load();
     }
 
+    // ===== تصدير إلى Excel (CSV) =====
+    //#csv-start
+    const CSV_HEAD = { ref:'رقم المرجع', name:'الاسم', phone:'الجوال', email:'البريد', service:'الخدمة', service_type:'نوع الاستشارة', notes:'الملاحظات', status:'الحالة', created_at:'تاريخ الإنشاء', plan:'الباقة', customer_name:'اسم العميل', location:'الموقع', accepted_at:'تاريخ القبول', expires_at:'تاريخ الانتهاء', signed_at:'تاريخ التوقيع', rating:'النجوم', comment:'التعليق', last_sign_in_at:'آخر دخول', confirmed:'الحساب مؤكد', is_admin:'مسؤول', restricted:'مقيّد', client:'العميل' };
+    const CSV_SUB = { name:'الاسم', phone:'الجوال', siteName:'اسم الموقع', email:'البريد' };
+    const CSV_SKIP = ['id', 'user_id', 'file_path'];
+    function csvDate(v) { const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleString('sv-SE', { timeZone: 'Asia/Riyadh' }).slice(0, 16); }
+    function csvCell(v) {
+        if (v === null || v === undefined) return '';
+        let t = String(v);
+        if (/^[=@\t\r]/.test(t) || /^[+\-][^\d\s]/.test(t)) t = "'" + t;
+        return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+    }
+    function buildCsv(list) {
+        const cols = [], flat = list.map(r => {
+            const o = {};
+            Object.keys(r).forEach(k => {
+                if (CSV_SKIP.includes(k)) return;
+                const v = r[k], h = CSV_HEAD[k] || k;
+                const put = (name, val) => { if (!cols.includes(name)) cols.push(name); o[name] = val; };
+                if (v !== null && typeof v === 'object') Object.keys(v).forEach(sk => { const sv = v[sk]; put(h + ' - ' + (CSV_SUB[sk] || sk), sv !== null && typeof sv === 'object' ? JSON.stringify(sv) : sv); });
+                else if (typeof v === 'boolean') put(h, v ? 'نعم' : 'لا');
+                else if (k === 'status') put(h, AR_STATUS[v] || v);
+                else if (/_at$/.test(k) && v) put(h, csvDate(v));
+                else put(h, v);
+            });
+            return o;
+        });
+        return [cols.map(csvCell).join(',')].concat(flat.map(o => cols.map(c => csvCell(o[c])).join(','))).join('\r\n');
+    }
+    //#csv-end
+    function exportCsv() {
+        const q = $('am-search').value.trim().toLowerCase();
+        const list = rows.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
+        if (!list.length) { alert('لا توجد بيانات لتصديرها في هذا القسم.'); return; }
+        const blob = new Blob(['\ufeff' + buildCsv(list)], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = 'ray-' + tab.key + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
     async function toggleRestrict(u, btn) {
         if (!restrictOK) { alert('ميزة التقييد تحتاج تفعيلاً أولاً: افتح Supabase ثم SQL Editor، والصق محتوى ملف restrict_users.sql وشغّله، ثم حدّث هذه الصفحة.'); return; }
         const make = !u.restricted, who = u.email || u.name || '';
@@ -4210,6 +4327,7 @@ html.dark .am-err { color:#f5b5a8; }
     $('admin-open-manager')?.addEventListener('click', openManager);
     $('am-close').addEventListener('click', () => close('am-modal'));
     $('am-refresh').addEventListener('click', load);
+    $('am-export').addEventListener('click', exportCsv);
     $('am-search').addEventListener('input', render);
     $('am-editor-close').addEventListener('click', () => close('am-editor'));
     $('am-save').addEventListener('click', save);
