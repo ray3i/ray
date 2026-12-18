@@ -3548,10 +3548,16 @@ html.dark #home{--seam:#161412}
             if (!isAdmin() || !row?.id) return;
             if (!confirm(`هل أنت متأكد من إلغاء العقد ${row.ref}؟ لا يمكن التراجع عن هذا الإجراء من هذه الصفحة.`)) return;
             button.disabled = true; button.textContent = 'جارٍ الإلغاء...';
-            const { data, error } = await sb.from('contracts').update({ status: 'cancelled' }).eq('id', row.id).in('status', ['sent', 'signed']).select('id');
-            if (error || !data?.length) {
+            // نفس دالة لوحة الإدارة (SECURITY DEFINER) لتجاوز قيود RLS على جدول contracts
+            let { error } = await sb.rpc('admin_update_row', { tbl: 'contracts', pk: 'id', pk_val: String(row.id), patch: { status: 'cancelled' } });
+            if (error) {
+                // احتياط: التحديث المباشر
+                const r2 = await sb.from('contracts').update({ status: 'cancelled' }).eq('id', row.id).select('id');
+                error = (r2.error || !r2.data?.length) ? (r2.error || error || { message: 'لم يتم تحديث أي سجل' }) : null;
+            }
+            if (error) {
                 console.error(error);
-                alert('تعذر إلغاء العقد. تحقق من صلاحيات المسؤول واتصال قاعدة البيانات.');
+                alert('تعذر إلغاء العقد: ' + (error.message || 'خطأ غير معروف'));
                 button.disabled = false; button.textContent = 'إلغاء العقد'; return;
             }
             await loadAdmin();
