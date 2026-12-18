@@ -577,9 +577,9 @@ html.dark #loyalty-modal h3{color:#F3EEE3}
 .lc-hero-row .lc-card .lc-num{font-size:clamp(.8rem,6.1cqw,1.6rem)}
 .lc-stamps-btn{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:22px;cursor:pointer;color:#F3EEE3;background:linear-gradient(160deg,#2A241A,#0B0B0B);border:1px solid rgba(201,173,122,.55);box-shadow:0 18px 30px -20px rgba(0,0,0,.7);font-family:'Cairo',sans-serif;font-weight:900;transition:transform .2s,border-color .2s}
 .lc-stamps-btn:hover{transform:translateY(-3px);border-color:rgba(220,201,163,.95)}
-.lc-stamps-btn i{font-size:1.5rem;color:#DCC9A3}
-.lc-stamps-btn span{font-size:.9rem}
-.lc-stamps-btn small{font-size:.72rem;font-weight:800;color:#0B0B0B;background:linear-gradient(to left,#AE8D5A,#DCC9A3);padding:2px 10px;border-radius:999px}
+.lc-stamps-btn i{font-size:1.9rem;color:#DCC9A3}
+.lc-stamps-btn span{font-size:1.1rem}
+.lc-stamps-btn small{font-size:.9rem;font-weight:800;color:#0B0B0B;background:linear-gradient(to left,#AE8D5A,#DCC9A3);padding:2px 10px;border-radius:999px}
 .lc-stamps-btn.gift{animation:lcpulse 1.6s ease-in-out infinite}
 .lc-side{flex:none;width:clamp(64px,18vw,84px);display:flex;flex-direction:column;gap:8px}
 .lc-flip-btn{flex:none;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px;border-radius:18px;cursor:pointer;color:#F3EEE3;background:linear-gradient(160deg,#2A241A,#0B0B0B);border:1px solid rgba(201,173,122,.55);box-shadow:0 14px 24px -18px rgba(0,0,0,.7);font-family:'Cairo',sans-serif;font-weight:900;transition:transform .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
@@ -611,6 +611,21 @@ html:not(.dark) #home .lc-mini-btn:hover{background:rgba(174,141,90,.22)}
 .lc-slot{transition:transform .45s cubic-bezier(.4,.2,.2,1),filter .35s;transform-origin:50% 100%;will-change:transform}
 .lc-slot.dragging{transition:none}
 .lc-slot-a{position:relative}
+.lc-flip-btn[hidden]{display:none}
+.lc-swap-hint{max-width:500px;margin:8px auto 0;text-align:center;font-size:.7rem;font-weight:700;color:#BFA878}
+.lc-swap-hint[hidden]{display:none}
+html:not(.dark) #home .lc-swap-hint{color:#7A5F30}
+.lc-side{min-height:0}
+@media(max-width:520px){
+.lc-side{gap:6px}
+.lc-stamps-btn{gap:2px;border-radius:18px;overflow:hidden}
+.lc-stamps-btn i{font-size:1.45rem}
+.lc-stamps-btn span{font-size:.95rem}
+.lc-stamps-btn small{font-size:.78rem;padding:1px 8px}
+.lc-flip-btn{padding:5px 2px;border-radius:14px;gap:2px}
+.lc-flip-btn i{font-size:.9rem}
+.lc-flip-btn span{font-size:.58rem}
+}
 .lc-slot-b{position:absolute;top:0;left:0;right:0}
 .lc-slot-b[hidden]{display:none}
 .lc-slot.front{z-index:2;transform:none}
@@ -793,8 +808,10 @@ html:not(.dark) #home .lc-mini-btn:hover{background:rgba(174,141,90,.22)}
                     <div class="lc-side">
                         <button type="button" id="stamps-open" class="lc-stamps-btn" aria-label="أختامي"><i class="fa-solid fa-stamp"></i><span>أختام</span><small id="stamps-mini" dir="ltr">0/5</small></button>
                         <button type="button" id="lc-flipbtn" class="lc-flip-btn" aria-label="قلب البطاقة"><i class="fa-solid fa-rotate"></i><span>قلب البطاقة</span></button>
+                        <button type="button" id="lc-swapbtn" class="lc-flip-btn" aria-label="تبديل البطاقة" hidden><i class="fa-solid fa-arrows-left-right"></i><span>تبديل البطاقة</span></button>
                     </div>
                 </div>
+                <p class="lc-swap-hint" id="lc-swap-hint" hidden><i class="fa-solid fa-hand-pointer"></i> اسحب البطاقة للتغيير</p>
             </div>
             <div id="contract" class="hero-in ct-box" style="animation-delay:.5s">
                 <div class="pk-wrap">
@@ -4117,6 +4134,7 @@ html:not(.dark) #home .lc-mini-btn:hover{background:rgba(174,141,90,.22)}
 
     const fmt = v => new Date(v).toLocaleDateString(document.documentElement.lang === 'en' ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' });
     const hasSub = () => !B.hidden;
+    const swapBtn = $('lc-swapbtn');
 
     function setFront(w) {
         front = w;
@@ -4125,9 +4143,10 @@ html:not(.dark) #home .lc-mini-btn:hover{background:rgba(174,141,90,.22)}
         if (w === 'b') $('lc-flip').classList.remove('flipped');
     }
     const swap = () => { if (hasSub()) setFront(front === 'a' ? 'b' : 'a'); };
+    swapBtn?.addEventListener('click', swap);
 
     function showSub(sub) {
-        if (!sub) { B.hidden = true; deck.classList.remove('has-sub'); setFront('a'); return; }
+        if (!sub) { B.hidden = true; if (swapBtn) swapBtn.hidden = true; if ($('lc-swap-hint')) $('lc-swap-hint').hidden = true; deck.classList.remove('has-sub'); setFront('a'); return; }
         const exp = new Date(sub.expires_at), ms = exp - Date.now(), expired = ms <= 0;
         const days = Math.ceil(ms / 86400000);
         $('lcs-logo').src = document.querySelector('#navbar img')?.src || '';
@@ -4137,7 +4156,7 @@ html:not(.dark) #home .lc-mini-btn:hover{background:rgba(174,141,90,.22)}
         $('lcs-status').textContent = expired ? 'اشتراك منتهي' : 'اشتراك فعّال';
         $('lcs-left').textContent = expired ? 'انتهى الاشتراك' : days <= 1 ? 'ينتهي خلال أقل من يوم' : 'متبقي ' + days + ' يوم';
         $('lc-subcard').classList.toggle('expired', expired);
-        B.hidden = false; deck.classList.add('has-sub');
+        B.hidden = false; deck.classList.add('has-sub'); if (swapBtn) swapBtn.hidden = false; if ($('lc-swap-hint')) $('lc-swap-hint').hidden = false;
     }
 
     async function load() {
