@@ -2216,6 +2216,7 @@ html.dark #home{--seam:#161412}
                 authError.textContent = !error ? 'تم إنشاء الحساب. افتح رابط التأكيد في بريدك ثم سجّل الدخول.'
                     : /already registered/i.test(error.message) ? 'هذا البريد مسجل مسبقاً، سجّل الدخول.'
                     : /invalid login|invalid credentials/i.test(error.message) ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
+                    : /banned/i.test(error.message) ? 'حسابك مقيّد. تواصل مع إدارة المنصة.'
                     : /rate limit|security purposes/i.test(error.message) ? 'محاولات كثيرة، انتظر قليلاً ثم حاول مرة أخرى.'
                     : /password/i.test(error.message) ? 'كلمة المرور ضعيفة، اختر كلمة أطول فيها حروف وأرقام ورموز.'
                     : /signups? (not allowed|is disabled|are disabled)|provider is disabled/i.test(error.message) ? 'التسجيل بالبريد متوقف حالياً من إعدادات الموقع.'
@@ -3961,7 +3962,7 @@ html.dark .am-err { color:#f5b5a8; }
           sum: r => [['النجوم', r.rating], ['التعليق', r.comment], ['الاسم', r.name], ['التاريخ', fmt(r.created_at)]] },
         { key: 'users', label: 'المستخدمون', users: true }
     ];
-    let tab = TABLES[0], rows = [], editing = null;
+    let tab = TABLES[0], rows = [], editing = null, restrictOK = true;
 
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const pkOf = r => (r.id !== undefined ? 'id' : r.ref !== undefined ? 'ref' : Object.keys(r)[0]);
@@ -4000,6 +4001,12 @@ html.dark .am-err { color:#f5b5a8; }
         const res = tab.users ? await sb.rpc('admin_list_users') : await sb.rpc('admin_list_rows', { tbl: tab.key, lim: 2000 });
         if (res.error) { console.error(res.error); state.textContent = 'تعذر التحميل: ' + errMsg(res.error); return; }
         rows = Array.isArray(res.data) ? res.data : [];
+        if (tab.users) {
+            const rr = await sb.rpc('admin_restricted_users');
+            restrictOK = !rr.error;
+            const ids = new Set(Array.isArray(rr.data) ? rr.data.map(String) : []);
+            rows.forEach(u => { u.restricted = ids.has(String(u.id)); });
+        }
         render();
     }
 
@@ -4007,7 +4014,8 @@ html.dark .am-err { color:#f5b5a8; }
         const list = $('am-list'), q = $('am-search').value.trim().toLowerCase();
         list.replaceChildren();
         const shown = rows.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
-        $('am-state').textContent = `${tab.label}: ${shown.length}${shown.length !== rows.length ? ' من ' + rows.length : ''}`;
+        $('am-state').textContent = `${tab.label}: ${shown.length}${shown.length !== rows.length ? ' من ' + rows.length : ''}`
+            + (tab.users ? (restrictOK ? ` — المقيّدون: ${rows.filter(u => u.restricted).length}` : ' — ميزة التقييد غير مفعّلة: نفّذ ملف restrict_users.sql في Supabase') : '');
         shown.forEach(r => list.append(tab.users ? userCard(r) : rowCard(r)));
     }
 
@@ -4032,8 +4040,13 @@ html.dark .am-err { color:#f5b5a8; }
         const c = el('div', 'am-card');
         [['الاسم', u.name], ['البريد', u.email], ['الجوال', u.phone], ['التسجيل', fmt(u.created_at)], ['آخر دخول', fmt(u.last_sign_in_at)], ['الحساب', u.confirmed ? 'مؤكد' : 'غير مؤكد']].forEach(([k, v]) => { if (!v) return; const row = el('div', 'row'); row.append(el('b', '', k + ':'), el('span', '', String(v))); c.append(row); });
         const acts = el('div', 'acts');
+        if (u.restricted) { c.style.borderColor = '#b3261e'; const p = el('span', 'am-pill', 'مقيّد'); p.style.background = 'rgba(179,38,30,.18)'; p.style.color = '#b3261e'; acts.append(p); }
         if (u.is_admin) acts.append(el('span', 'am-pill', 'مسؤول'));
-        else { const d = el('button', 'am-btn red', 'حذف المستخدم'); d.type = 'button'; d.addEventListener('click', () => removeUser(u)); acts.append(d); }
+        else if (restrictOK) {
+            const t = el('button', u.restricted ? 'am-btn green' : 'am-btn gold', u.restricted ? 'رفع التقييد' : 'تقييد'); t.type = 'button';
+            t.addEventListener('click', () => toggleRestrict(u, t)); acts.append(t);
+        }
+        if (!u.is_admin) { const d = el('button', 'am-btn red', 'حذف المستخدم'); d.type = 'button'; d.addEventListener('click', () => removeUser(u)); acts.append(d); }
         c.append(acts); return c;
     }
 
@@ -4055,6 +4068,15 @@ html.dark .am-err { color:#f5b5a8; }
         const { data, error } = await sb.rpc('admin_delete_row', { tbl: tab.key, pk, pk_val: String(r[pk]) });
         if (error || data !== true) { alert('تعذر الحذف: ' + (error ? errMsg(error) : 'السجل غير موجود')); return; }
         close('am-editor'); load();
+    }
+
+    async function toggleRestrict(u, btn) {
+        const make = !u.restricted, who = u.email || u.name || '';
+        if (!confirm(make ? 'تقييد حساب ' + who + '؟ سيتم تسجيل خروجه ولن يستطيع الدخول حتى ترفع التقييد.' : 'رفع التقييد عن ' + who + '؟')) return;
+        btn.disabled = true;
+        const { data, error } = await sb.rpc('admin_set_user_restricted', { uid: u.id, restricted: make });
+        if (error || data !== true) { alert('تعذر تغيير التقييد: ' + (error ? errMsg(error) : '')); btn.disabled = false; return; }
+        load();
     }
 
     async function removeUser(u) {
