@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth">
 <head>
-    <meta name="ray-version" content="no-wallet-cardfix-side-2026-12-18">
+    <meta name="ray-version" content="cardback-actions-swap-2026-12-19">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>منصة رأي | للخدمات الإلكترونية والمعاملات الرقمية المتكاملة</title>
@@ -567,13 +567,14 @@ html.dark #loyalty-modal h3{color:#F3EEE3}
 .lc-flip.flipped .lc-inner>.lc-front{visibility:hidden}
 .lc-inner>.lc-back{visibility:hidden;transition:visibility 0s linear .35s}
 .lc-flip.flipped .lc-inner>.lc-back{visibility:visible}
-.lc-strip{height:clamp(22px,14%,38px);margin-top:clamp(12px,6%,22px);background:#050505;border-block:1px solid rgba(201,173,122,.25)}
-.lc-back-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:4px;padding:clamp(6px,2.4cqw,12px) clamp(12px,5cqw,22px) clamp(8px,3cqw,14px)}
-.lc-idbox{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:4px;padding:clamp(5px,2cqw,9px) clamp(8px,3cqw,12px);border-radius:10px;background:rgba(255,255,255,.09);border:1px dashed rgba(201,173,122,.6);color:#FAF7F1;font-family:'Courier New',ui-monospace,monospace;font-weight:700;font-size:clamp(.72rem,5.3cqw,1.15rem);letter-spacing:.12em;direction:ltr;line-height:1.45;cursor:pointer}
+.lc-strip{height:clamp(20px,13%,34px);margin-top:clamp(12px,7%,20px);background:#050505;border-block:1px solid rgba(201,173,122,.25);flex:none}
+.lc-back-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,2.6cqw,10px);padding:clamp(6px,2.4cqw,12px) clamp(12px,5cqw,22px) clamp(10px,4cqw,16px);text-align:center}
+.lc-back-body>div:first-child{display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.8cqw,7px);width:100%;min-width:0}
+.lc-idbox{display:inline-flex;align-items:center;justify-content:center;gap:clamp(7px,2.6cqw,11px);width:auto;max-width:100%;margin:0;padding:clamp(3px,1.3cqw,6px) clamp(6px,2.2cqw,9px) clamp(3px,1.3cqw,6px) clamp(10px,3.6cqw,15px);border-radius:999px;background:rgba(255,255,255,.08);border:1px dashed rgba(201,173,122,.6);color:#FAF7F1;font-family:'Courier New',ui-monospace,monospace;font-weight:700;font-size:clamp(.66rem,3.9cqw,.92rem);letter-spacing:.1em;direction:ltr;line-height:1.4;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lc-idtext{display:block;text-align:center;min-width:0}
 .lc-idtext>span{display:block;white-space:nowrap}
-.lc-idbox i{flex:none;font-size:.9em;color:#DCC9A3}
-.lc-hint{font-size:clamp(.56rem,3.1cqw,.7rem);color:#BFA878;text-align:center;line-height:1.6;font-weight:700}
+.lc-idbox i{flex:none;display:inline-grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;font-size:.78em;color:#DCC9A3;background:rgba(201,173,122,.18);border:1px solid rgba(201,173,122,.4)}
+.lc-hint{font-size:clamp(.55rem,2.9cqw,.68rem);color:#BFA878;text-align:center;line-height:1.5;font-weight:700}
 .lc-hero-row .lc-card .lc-num{font-size:clamp(.8rem,6.1cqw,1.6rem)}
 .lc-stamps-btn{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:22px;cursor:pointer;color:#F3EEE3;background:linear-gradient(160deg,#2A241A,#0B0B0B);border:1px solid rgba(201,173,122,.55);box-shadow:0 18px 30px -20px rgba(0,0,0,.7);font-family:'Cairo',sans-serif;font-weight:900;transition:transform .2s,border-color .2s}
 .lc-stamps-btn:hover{transform:translateY(-3px);border-color:rgba(220,201,163,.95)}
@@ -592,7 +593,10 @@ html.dark #loyalty-modal h3{color:#F3EEE3}
 .lc-stamp i{font-size:1.15rem}
 .lc-stamp.pop{animation:lcpop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes lcpop{0%{transform:scale(2.2) rotate(-25deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
-.lc-actions{display:flex;align-items:center;justify-content:center;gap:8px;max-width:500px;margin:10px auto 0;direction:rtl;flex-wrap:wrap}
+.lc-actions{display:flex;align-items:center;justify-content:center;gap:8px;max-width:500px;margin:10px auto 0;direction:rtl;flex-wrap:nowrap;box-sizing:border-box;padding-inline-end:calc(clamp(64px,18vw,84px) + 10px)}
+.lc-mini-btn{padding:3px 10px!important;font-size:.6rem!important}
+.lc-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:200;max-width:88vw;padding:9px 16px;border-radius:999px;background:#171512;color:#F3EEE3;border:1px solid rgba(201,173,122,.6);font:800 .78rem/1.6 'Cairo',sans-serif;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;text-align:center}
+.lc-toast.show{opacity:1;transform:translate(-50%,0)}
 .lc-mini-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:800;font-size:.68rem;line-height:1.5;white-space:nowrap;color:#DCC9A3;background:rgba(255,255,255,.07);border:1px solid rgba(201,173,122,.45);transition:background-color .2s,border-color .2s,transform .2s;-webkit-tap-highlight-color:transparent}
 .lc-mini-btn i{font-size:.8rem}
 .lc-mini-btn:hover{background:rgba(255,255,255,.14);border-color:rgba(220,201,163,.9)}
@@ -601,14 +605,14 @@ html.dark #loyalty-modal h3{color:#F3EEE3}
 .lc-mini-btn:disabled{opacity:.6;cursor:wait}
 html:not(.dark) #home .lc-mini-btn{color:#7A5F30;background:rgba(174,141,90,.12);border-color:rgba(174,141,90,.6)}
 html:not(.dark) #home .lc-mini-btn:hover{background:rgba(174,141,90,.22)}
-@media(max-width:360px){.lc-mini-btn{padding:5px 10px;font-size:.64rem}}
+@media(max-width:360px){.lc-actions{gap:5px}.lc-mini-btn{padding:4px 8px!important;font-size:.6rem!important;gap:4px}}
 @media(prefers-reduced-motion:reduce){.lc-stamp.pop,.lc-stamps-btn.gift{animation:none}}
 </style>
 <style>
 /* ===== بطاقة الاشتراك (خلف بطاقة الولاء، تبديل بالسحب) ===== */
 .lc-hero-row>.lc-deck{flex:1;min-width:0;position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .lc-deck.has-sub{padding-bottom:24px}
-.lc-slot{transition:transform .45s cubic-bezier(.4,.2,.2,1),filter .35s;transform-origin:50% 100%;will-change:transform}
+.lc-slot{transition:transform .6s cubic-bezier(.22,1,.36,1),filter .5s ease;transform-origin:50% 100%;will-change:transform}
 .lc-slot.dragging{transition:none}
 .lc-slot-a{position:relative}
 .lc-flip-btn[hidden]{display:none}
@@ -663,7 +667,7 @@ html:not(.dark) .ct-box .ct-card::before{background:linear-gradient(115deg,trans
 @media(prefers-reduced-motion:reduce){.ct-box .pk-slide.on .ct-card::before{animation:none}}
 html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
 /* ملاحظة التبديل تتوسط البطاقتين فقط (دون العمود الجانبي) */
-.lc-swap-hint{box-sizing:border-box;padding-inline-start:calc(clamp(64px,18vw,84px) + 10px)}
+.lc-swap-hint{box-sizing:border-box;padding-inline-end:calc(clamp(64px,18vw,84px) + 10px)}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-skybrand-500 selection:text-white overflow-x-hidden">
@@ -828,9 +832,12 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
                     </div></div>
                     <div class="lc-side">
                         <button type="button" id="stamps-open" class="lc-stamps-btn" aria-label="أختامي"><i class="fa-solid fa-stamp"></i><span>أختام</span><small id="stamps-mini" dir="ltr">0/5</small></button>
-                        <button type="button" id="lc-flipbtn" class="lc-flip-btn" aria-label="قلب البطاقة"><i class="fa-solid fa-rotate"></i><span>قلب البطاقة</span></button>
                         <button type="button" id="lc-swapbtn" class="lc-flip-btn" aria-label="تبديل البطاقة" hidden><i class="fa-solid fa-arrows-left-right"></i><span>تبديل البطاقة</span></button>
                     </div>
+                </div>
+                <div class="lc-actions">
+                    <button type="button" id="lc-flipbtn" class="lc-mini-btn" aria-label="قلب البطاقة"><span>اقلب البطاقة</span></button>
+                    <button type="button" id="lc-walletbtn" class="lc-mini-btn" aria-label="إضافة إلى Apple Wallet"><i class="fa-brands fa-apple"></i><span>إضافة إلى Apple Wallet</span></button>
                 </div>
                 <p class="lc-swap-hint" id="lc-swap-hint" hidden><i class="fa-solid fa-hand-pointer"></i> اسحب البطاقة للتغيير</p>
             </div>
@@ -4134,6 +4141,23 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
         catch (_) { const r = document.createRange(); r.selectNodeContents($('lc-idtext')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); hint.textContent = 'تم تحديد الرقم، انسخه يدوياً'; }
         setTimeout(() => { hint.textContent = old; }, 2000);
     });
+    // إضافة البطاقة إلى Apple Wallet: يحتاج ملف .pkpass موقّعاً من الخادم، لذلك نفتح الرابط إن وُجد وإلا نعرض تنبيهاً
+    const toast = msg => {
+        let t = document.getElementById('lc-toast');
+        if (!t) { t = document.createElement('div'); t.id = 'lc-toast'; t.className = 'lc-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+        t.textContent = msg; t.classList.add('show');
+        clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+    };
+    $('lc-walletbtn').addEventListener('click', async () => {
+        if (!user) return;
+        const base = window.RAY_WALLET_PASS_URL;
+        if (!base) { toast('ميزة Apple Wallet قيد التجهيز وستتوفر قريباً'); return; }
+        try {
+            const { data } = await sb.auth.getSession();
+            const tk = data?.session?.access_token || '';
+            location.href = base + (base.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(tk);
+        } catch (_) { toast('تعذر فتح البطاقة، حاول لاحقاً'); }
+    });
     $('stamps-open').addEventListener('click', () => { if (!user) return; modal.classList.replace('hidden', 'flex'); refresh(); });
     $('loyalty-close').addEventListener('click', close);
     modal.addEventListener('click', e => { if (e.target === modal) close(); });
@@ -4167,8 +4191,34 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
         B.classList.toggle('front', w === 'b'); B.classList.toggle('back', w !== 'b');
         if (w === 'b') $('lc-flip').classList.remove('flipped');
     }
-    const swap = () => { if (hasSub()) setFront(front === 'a' ? 'b' : 'a'); };
-    swapBtn?.addEventListener('click', swap);
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let animating = false;
+    // تبديل سلس: البطاقة الأمامية تنزلق جانباً ثم تعود خلف الأخرى، والخلفية ترتفع لتأخذ مكانها
+    function swap(dir, fromT) {
+        if (!hasSub() || animating) return;
+        const f = front === 'a' ? A : B, nb = front === 'a' ? B : A;
+        dir = dir || -1;
+        const target = front === 'a' ? 'b' : 'a';
+        if (reduceMotion.matches || !f.animate) { setFront(target); return; }
+        animating = true;
+        f.style.zIndex = 3; nb.style.zIndex = 2;
+        setFront(target);
+        const D = 680, MID = .4;
+        const out = 'translateX(' + (dir * 52) + '%) translateY(-8px) rotate(' + (dir * 8) + 'deg) scale(1.02)';
+        const rest = 'translateY(24px) scale(.94)';
+        let anim;
+        try {
+            anim = f.animate([
+                { transform: fromT || 'none', opacity: 1, offset: 0, easing: 'cubic-bezier(.2,.7,.3,1)' },
+                { transform: out, opacity: .9, offset: MID, easing: 'cubic-bezier(.45,0,.2,1)' },
+                { transform: rest, opacity: 1, offset: 1 }
+            ], { duration: D, easing: 'linear' });
+        } catch (_) { anim = null; }
+        const done = () => { f.style.zIndex = ''; nb.style.zIndex = ''; animating = false; };
+        setTimeout(() => { f.style.zIndex = 1; }, D * MID);
+        if (anim) { anim.onfinish = done; anim.oncancel = done; } else setTimeout(done, D);
+    }
+    swapBtn?.addEventListener('click', () => swap(-1));
 
     function showSub(sub) {
         if (!sub) { B.hidden = true; if (swapBtn) swapBtn.hidden = true; if ($('lc-swap-hint')) $('lc-swap-hint').hidden = true; deck.classList.remove('has-sub'); setFront('a'); return; }
@@ -4202,10 +4252,12 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
         if (user) load();
     }
 
-    // السحب للتبديل
+    // السحب للتبديل: البطاقة تتبع الإصبع والبطاقة الخلف ترتفع تدريجياً
     let sx = 0, sy = 0, dx = 0, drag = false, moved = false;
+    const dragFront = () => front === 'a' ? A : B;
+    const dragBack = () => front === 'a' ? B : A;
     deck.addEventListener('pointerdown', e => {
-        if (!hasSub() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        if (animating || !hasSub() || (e.pointerType === 'mouse' && e.button !== 0)) return;
         if (e.target.closest('#lc-uid')) return;
         drag = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0;
     });
@@ -4213,24 +4265,29 @@ html:not(.dark) .ct-box .ct-ic{color:#0B0B0B}
         if (!drag) return;
         dx = e.clientX - sx; const dy = e.clientY - sy;
         if (!moved && (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy))) return;
-        moved = true;
-        const f = front === 'a' ? A : B; f.classList.add('dragging');
-        f.style.transform = 'translateX(' + (dx * .7) + 'px) rotate(' + (dx / 40) + 'deg)';
+        if (!moved) { moved = true; dragFront().classList.add('dragging'); dragBack().classList.add('dragging'); }
+        const f = dragFront(), nb = dragBack();
+        const p = Math.min(1, Math.abs(dx) / 140);
+        f.style.transform = 'translateX(' + (dx * .85) + 'px) rotate(' + Math.max(-9, Math.min(9, dx / 22)) + 'deg)';
+        nb.style.transform = 'translateY(' + (24 * (1 - p)) + 'px) scale(' + (.94 + .06 * p) + ')';
+        nb.style.filter = 'brightness(' + (.72 + .28 * p) + ')';
     });
     const end = () => {
         if (!drag) return; drag = false;
-        [A, B].forEach(x => { x.classList.remove('dragging'); x.style.transform = ''; });
-        if (moved && Math.abs(dx) > 45) swap();
+        const f = dragFront(), nb = dragBack();
+        const fromT = f.style.transform;
+        [A, B].forEach(x => { x.classList.remove('dragging'); x.style.transform = ''; x.style.filter = ''; });
+        if (moved && Math.abs(dx) > 50) swap(dx > 0 ? 1 : -1, fromT);
         if (moved) setTimeout(() => { moved = false; }, 0);
     };
     window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
     // لا نقلب البطاقة بعد السحب، والضغط على البطاقة الخلفية يبدّل
     deck.addEventListener('click', e => {
         if (moved) { e.stopPropagation(); e.preventDefault(); return; }
-        if (hasSub() && (front === 'a' ? B : A).contains(e.target)) { e.stopPropagation(); e.preventDefault(); swap(); }
+        if (hasSub() && (front === 'a' ? B : A).contains(e.target)) { e.stopPropagation(); e.preventDefault(); swap(-1); }
     }, true);
     deck.addEventListener('keydown', e => {
-        if (hasSub() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); swap(); }
+        if (hasSub() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); swap(e.key === 'ArrowLeft' ? -1 : 1); }
     });
     // زر "قلب البطاقة": إذا كانت بطاقة الاشتراك في المقدمة يعيد بطاقة الولاء أولاً
     $('lc-flipbtn')?.addEventListener('click', e => { if (front === 'b') { e.stopImmediatePropagation(); setFront('a'); } }, true);
