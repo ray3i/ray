@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth">
 <head>
+    <meta name="ray-version" content="no-wallet-2026-12-18">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>منصة رأي | للخدمات الإلكترونية والمعاملات الرقمية المتكاملة</title>
@@ -563,7 +564,7 @@ html.dark #loyalty-modal h3{color:#F3EEE3}
 .lc-flip:focus-visible .lc-front{box-shadow:0 0 0 3px rgba(220,201,163,.7)}
 .lc-strip{height:clamp(22px,14%,38px);margin-top:clamp(12px,6%,22px);background:#050505;border-block:1px solid rgba(201,173,122,.25)}
 .lc-back-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:4px;padding:clamp(6px,2.4cqw,12px) clamp(12px,5cqw,22px) clamp(8px,3cqw,14px)}
-.lc-idbox{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:4px;padding:clamp(5px,2cqw,9px) clamp(8px,3cqw,12px);border-radius:10px;background:rgba(255,255,255,.09);border:1px dashed rgba(201,173,122,.6);color:#FAF7F1;font-family:'Courier New',ui-monospace,monospace;font-weight:700;font-size:clamp(.72rem,5.3cqw,1.15rem);letter-spacing:0;direction:ltr;line-height:1.45;cursor:pointer}
+.lc-idbox{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:4px;padding:clamp(5px,2cqw,9px) clamp(8px,3cqw,12px);border-radius:10px;background:rgba(255,255,255,.09);border:1px dashed rgba(201,173,122,.6);color:#FAF7F1;font-family:'Courier New',ui-monospace,monospace;font-weight:700;font-size:clamp(.72rem,5.3cqw,1.15rem);letter-spacing:.12em;direction:ltr;line-height:1.45;cursor:pointer}
 .lc-idtext{display:block;text-align:center;min-width:0}
 .lc-idtext>span{display:block;white-space:nowrap}
 .lc-idbox i{flex:none;font-size:.9em;color:#DCC9A3}
@@ -586,14 +587,8 @@ html.dark #loyalty-modal h3{color:#F3EEE3}
 .lc-mini-btn:active{transform:scale(.97)}
 .lc-mini-btn:focus-visible{outline:2px solid #DCC9A3;outline-offset:2px}
 .lc-mini-btn:disabled{opacity:.6;cursor:wait}
-.lc-wallet{color:#fff;background:#000;border-color:rgba(255,255,255,.3)}
-.lc-wallet:hover{background:#1c1c1e;border-color:rgba(255,255,255,.6)}
-.lc-wallet i{font-size:.9rem}
-html:not(.dark) #home .lc-mini-btn:not(.lc-wallet){color:#7A5F30;background:rgba(174,141,90,.12);border-color:rgba(174,141,90,.6)}
-html:not(.dark) #home .lc-mini-btn:not(.lc-wallet):hover{background:rgba(174,141,90,.22)}
-.lc-actions-msg{max-width:500px;margin:6px auto 0;min-height:0;text-align:center;font-size:.68rem;font-weight:700;color:#BFA878;line-height:1.6}
-.lc-actions-msg:empty{display:none}
-html:not(.dark) #home .lc-actions-msg{color:#7A5F30}
+html:not(.dark) #home .lc-mini-btn{color:#7A5F30;background:rgba(174,141,90,.12);border-color:rgba(174,141,90,.6)}
+html:not(.dark) #home .lc-mini-btn:hover{background:rgba(174,141,90,.22)}
 @media(max-width:360px){.lc-mini-btn{padding:5px 10px;font-size:.64rem}}
 @media(prefers-reduced-motion:reduce){.lc-stamp.pop,.lc-stamps-btn.gift{animation:none}}
 </style>
@@ -747,9 +742,7 @@ html:not(.dark) #home .lc-actions-msg{color:#7A5F30}
                 </div>
                 <div class="lc-actions">
                     <button type="button" id="lc-flipbtn" class="lc-mini-btn" aria-label="قلب البطاقة"><i class="fa-solid fa-rotate"></i><span>قلب البطاقة</span></button>
-                    <button type="button" id="lc-wallet" class="lc-mini-btn lc-wallet" aria-label="إضافة إلى Apple Wallet"><i class="fa-brands fa-apple"></i><span>إضافة إلى Apple Wallet</span></button>
                 </div>
-                <p class="lc-actions-msg" id="lc-actions-msg" role="status" aria-live="polite"></p>
             </div>
             <div id="contract" class="hero-in ct-box" style="animation-delay:.5s">
                 <div class="pk-wrap">
@@ -3958,18 +3951,27 @@ html:not(.dark) #home .lc-actions-msg{color:#7A5F30}
         return ('7710' + digits).replace(/(\d{4})(?=\d)/g, '$1 ');
     }
 
+    // رقم العميل (ID): 10 خانات = حرفان إنجليزيان + 8 أرقام، ثابت لكل عميل ومشتق من معرّفه
+    function shortId(uid) {
+        const str = 'ray-id:' + String(uid || '');
+        let h1 = 0x9e3779b9, h2 = 0x85ebca6b;
+        for (let i = 0; i < str.length; i++) {
+            const c = str.charCodeAt(i);
+            h1 = Math.imul(h1 ^ c, 2654435761);
+            h2 = Math.imul(h2 ^ c, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        const a = h1 >>> 0, A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        return A[a % 26] + A[Math.floor(a / 26) % 26] + String((h2 >>> 0) % 100000000).padStart(8, '0');
+    }
+
     function fillCard(u) {
         $('lc-logo').src = document.querySelector('#navbar img')?.src || '';
         $('lc-num').textContent = cardNumber(u.id);
-        const id = String(u.id || ''), mid = id.length / 2;
-        let cut = -1, best = Infinity;
-        for (let i = 0; i < id.length; i++) if (id[i] === '-' && Math.abs(i - mid) < best) { best = Math.abs(i - mid); cut = i; }
-        const l1 = cut > 0 ? id.slice(0, cut + 1) : id, l2 = cut > 0 ? id.slice(cut + 1) : '';
         const uidEl = $('lc-uid');
-        uidEl.innerHTML = '<span class="lc-idtext" id="lc-idtext"><span></span><span></span></span><i class="fa-regular fa-copy" aria-hidden="true"></i>';
-        const parts = uidEl.querySelectorAll('.lc-idtext>span');
-        parts[0].textContent = l1; parts[1].textContent = l2;
-        if (!l2) parts[1].remove();
+        uidEl.innerHTML = '<span class="lc-idtext" id="lc-idtext"><span></span></span><i class="fa-regular fa-copy" aria-hidden="true"></i>';
+        uidEl.querySelector('.lc-idtext>span').textContent = shortId(u.id);
         $('lc-name').textContent = u.user_metadata?.name || 'عميل رأي';
         $('lc-since').textContent = u.created_at ? new Date(u.created_at).toLocaleDateString('en-GB', { month: '2-digit', year: '2-digit' }) : '—';
     }
@@ -3993,7 +3995,7 @@ html:not(.dark) #home .lc-actions-msg{color:#7A5F30}
         $('lc-reward').classList.toggle('show', earned > 0);
         if (earned > 0) {
             $('lc-reward-text').textContent = earned === 1 ? '🎁 لديك طلب أو خدمة مجانية!' : '🎁 لديك ' + earned + ' هدايا (طلب أو خدمة مجانية)!';
-            $('lc-claim').href = 'https://wa.me/966552300605?text=' + encodeURIComponent('السلام عليكم، أرغب في استخدام هديتي المجانية. رقم بطاقتي: ' + $('lc-num').textContent + '\nرقم العميل (ID): ' + (user?.id || ''));
+            $('lc-claim').href = 'https://wa.me/966552300605?text=' + encodeURIComponent('السلام عليكم، أرغب في استخدام هديتي المجانية. رقم بطاقتي: ' + $('lc-num').textContent + '\nرقم العميل (ID): ' + shortId(user?.id) + '\nالمرجع الداخلي: ' + (user?.id || ''));
         }
         $('lc-state').textContent = 'إجمالي الطلبات المحتسبة: ' + total;
         $('stamps-mini').textContent = shown + '/' + GOAL;
@@ -4034,37 +4036,9 @@ html:not(.dark) #home .lc-actions-msg{color:#7A5F30}
         e.stopPropagation();
         if (!user) return;
         const hint = $('lc-hint'), old = hint.textContent;
-        try { await navigator.clipboard.writeText(user.id); hint.textContent = 'تم نسخ رقم العميل ✓'; }
+        try { await navigator.clipboard.writeText(shortId(user.id)); hint.textContent = 'تم نسخ رقم العميل ✓'; }
         catch (_) { const r = document.createRange(); r.selectNodeContents($('lc-idtext')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); hint.textContent = 'تم تحديد الرقم، انسخه يدوياً'; }
         setTimeout(() => { hint.textContent = old; }, 2000);
-    });
-    // إضافة البطاقة إلى Apple Wallet: يلزم ملف .pkpass موقّع من الخادم (شهادة Apple Developer)،
-    // ضع رابط الخدمة في window.APPLE_WALLET_URL (مثلاً دالة Supabase Edge) وسيُرسل لها توكن الدخول.
-    const wMsg = $('lc-actions-msg'), wBtn = $('lc-wallet');
-    let wTimer;
-    const say = t => { wMsg.textContent = t; clearTimeout(wTimer); if (t) wTimer = setTimeout(() => { wMsg.textContent = ''; }, 4000); };
-    wBtn.addEventListener('click', async () => {
-        if (!user) return;
-        const url = window.APPLE_WALLET_URL || (SUPABASE_URL ? SUPABASE_URL + '/functions/v1/apple-wallet' : '');
-        if (!url) { say('إضافة البطاقة إلى Apple Wallet ستتوفر قريباً'); return; }
-        wBtn.disabled = true; say('جارٍ تجهيز البطاقة…');
-        try {
-            const { data } = await sb.auth.getSession();
-            const res = await fetch(url, { headers: { Authorization: 'Bearer ' + (data?.session?.access_token || ''), apikey: SUPABASE_ANON_KEY } });
-            if (!res.ok) throw new Error(res.status);
-            const blob = new Blob([await res.arrayBuffer()], { type: 'application/vnd.apple.pkpass' });
-            const href = URL.createObjectURL(blob);
-            if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
-                location.href = href; // سفاري يفتح Apple Wallet مباشرة
-            } else {
-                const a = document.createElement('a');
-                a.href = href; a.download = 'ray-loyalty.pkpass';
-                document.body.appendChild(a); a.click(); a.remove();
-            }
-            setTimeout(() => URL.revokeObjectURL(href), 60000);
-            say('');
-        } catch (e) { console.error(e); say('تعذر تجهيز البطاقة، حاول لاحقاً'); }
-        finally { wBtn.disabled = false; }
     });
     $('stamps-open').addEventListener('click', () => { if (!user) return; modal.classList.replace('hidden', 'flex'); refresh(); });
     $('loyalty-close').addEventListener('click', close);
