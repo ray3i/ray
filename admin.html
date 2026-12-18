@@ -4190,8 +4190,8 @@ html.dark #home{--seam:#161412}
  const $=id=>document.getElementById(id);
  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
  const fmtD=v=>{if(!v)return '—';const d=new Date(v);return isNaN(d)?'—':d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'medium'});};
- const CARD=10; /* عدد الأختام لإكمال البطاقة الواحدة */
- const TYPE={requests:'طلب',subscriptions:'اشتراك',contracts:'عقد'};
+ const CARD=5; /* نفس قاعدة الموقع: 5 أختام = هدية */
+ const TYPE={requests:'طلب'};
  let box=null, customers=[], q='';
  function build(){
   box=el('div','am-overlay'); box.id='am-loyalty'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
@@ -4206,7 +4206,7 @@ html.dark #home{--seam:#161412}
   bar.append(inp,rf);
   const st=el('p','am-state'); st.id='am-loyalty-state';
   const list=el('div','am-list'); list.id='am-loyalty-list'; list.style.gridTemplateColumns='repeat(auto-fill,minmax(300px,1fr))';
-  const note=el('p','am-state','القاعدة: كل طلب مقبول أو اشتراك مقبول أو عقد موقّع = ختم واحد، وكل '+CARD+' أختام = بطاقة مكتملة ومكافأة.');
+  const note=el('p','am-state','القاعدة (مطابقة للموقع): كل طلب غير مرفوض = ختم واحد، وكل '+CARD+' أختام = هدية مجانية.');
   inner.append(head,bar,st,note,list); box.append(inner); document.body.append(box);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('open')&&!document.querySelector('#am-modal.open'))box.classList.remove('open');});
  }
@@ -4215,8 +4215,8 @@ html.dark #home{--seam:#161412}
   const st=$('am-loyalty-state'), list=$('am-loyalty-list'); list.replaceChildren(); st.className='am-state'; st.textContent='جاري التحميل...';
   try{
    const t=n=>sb.rpc('admin_list_rows',{tbl:n,lim:5000});
-   const [u,r,s,c]=await Promise.all([sb.rpc('admin_list_users'),t('requests'),t('subscriptions'),t('contracts')]);
-   const bad=[u,r,s,c].find(x=>x.error); if(bad) throw bad.error;
+   const [u,r]=await Promise.all([sb.rpc('admin_list_users'),t('requests')]);
+   const bad=[u,r].find(x=>x.error); if(bad) throw bad.error;
    const users=new Map((Array.isArray(u.data)?u.data:[]).map(x=>[String(x.id),x]));
    const map=new Map();
    const add=(rows,key,ok,label)=>(Array.isArray(rows)?rows:[]).forEach(row=>{
@@ -4224,11 +4224,8 @@ html.dark #home{--seam:#161412}
     const id=String(row.user_id); let e=map.get(id);
     if(!e){e={id,u:users.get(id),stamps:[],pending:0};map.set(id,e);}
     if(ok(row)) e.stamps.push({type:key,label:label(row),at:row.created_at||row.signed_at,ref:row.ref});
-    else if(row.status==='pending'||row.status==='sent') e.pending++;
    });
-   add(r.data,'requests',x=>x.status==='accepted',x=>[x.service,x.service_type].filter(Boolean).join(' - ')||'طلب خدمة');
-   add(s.data,'subscriptions',x=>x.status==='accepted',x=>x.plan?'باقة '+x.plan:'اشتراك');
-   add(c.data,'contracts',x=>x.status==='signed',x=>'عقد '+(x.ref||''));
+   add(r.data,'requests',x=>x.status!=='rejected',x=>[x.service,x.service_type].filter(Boolean).join(' - ')||'طلب خدمة');
    customers=[...map.values()].filter(e=>!(e.u&&e.u.is_admin));
    customers.forEach(e=>{e.stamps.sort((a,b)=>new Date(a.at||0)-new Date(b.at||0));});
    customers.sort((a,b)=>b.stamps.length-a.stamps.length);
@@ -4251,7 +4248,7 @@ html.dark #home{--seam:#161412}
    d.append(el('i',on?'fa-solid fa-stamp':'fa-regular fa-circle')); if(!on) d.firstChild.className='fa-solid fa-star'; grid.append(d);
   }
   c.append(grid);
-  const sum=el('div','row','البطاقة الحالية: '+cur+' / '+CARD+' — بطاقات مكتملة: '+done+(e.pending?' — بانتظار المراجعة: '+e.pending:''));
+  const sum=el('div','row','البطاقة الحالية: '+cur+' / '+CARD+' — بطاقات مكتملة: '+done+'');
   c.append(sum);
   if(done) c.append(el('div','row','🎁 مكافآت مستحقة: '+done));
   const det=el('details',''); det.style.marginTop='8px';
