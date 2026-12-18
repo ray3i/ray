@@ -2513,7 +2513,9 @@ html.dark #home{--seam:#161412}
 
         async function loadReviews() {
             if (!sb) return;
-            const { data, error } = await sb.rpc('get_reviews');
+            let res = await sb.rpc('get_reviews_public');
+            if (res.error || !res.data || !Array.isArray(res.data.items)) res = await sb.rpc('get_reviews');
+            const { data, error } = res;
             if (error) return console.error(error);
             if (!data.total) return;
             document.getElementById('hero-rating').textContent = `${data.average} / 5`;
@@ -2532,6 +2534,17 @@ html.dark #home{--seam:#161412}
                 author.className = 'text-slate-500 text-xs font-bold mt-3';
                 author.textContent = item.name;
                 card.append(stars, comment, author);
+                if (item.reply) {
+                    const rp = document.createElement('div');
+                    rp.className = 'mt-3 rounded-xl bg-goldbrand-500/10 border border-goldbrand-400/40 p-3';
+                    const rl = document.createElement('p');
+                    rl.className = 'text-xs font-bold text-goldbrand-600 mb-1';
+                    rl.textContent = 'رد مكتب رأي';
+                    const rt = document.createElement('p');
+                    rt.className = 'text-slate-700 text-sm leading-relaxed break-words';
+                    rt.textContent = item.reply;
+                    rp.append(rl, rt); card.append(rp);
+                }
                 return card;
             }));
         }
