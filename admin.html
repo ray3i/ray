@@ -4317,7 +4317,8 @@ html:not(.dark) .aw-row{background:rgba(255,255,255,.75);border-color:rgba(14,16
    const q=t=>sb.rpc('admin_list_rows',{tbl:t,lim:5000});
    const [u,r,s,c]=await Promise.all([sb.rpc('admin_list_users'),q('requests'),q('subscriptions'),q('contracts')]);
    const bad=[u,r,s,c].find(x=>x.error); if(bad) throw bad.error;
-   const users=new Map((Array.isArray(u.data)?u.data:[]).map(x=>[String(x.id),x]));
+   const ulist=Array.isArray(u.data)?u.data:[]; if(window.rayAttachUsernames) await window.rayAttachUsernames(ulist);
+   const users=new Map(ulist.map(x=>[String(x.id),x]));
    const stats=new Map(); let linked=0, total=0;
    const add=(rows,key)=>(Array.isArray(rows)?rows:[]).forEach(row=>{
     total++; if(!row.user_id) return; linked++;
@@ -4333,6 +4334,7 @@ html:not(.dark) .aw-row{background:rgba(255,255,255,.75);border-color:rgba(14,16
    const top=list[0], wrap=el('div','flex flex-wrap items-center gap-4');
    const info=el('div','flex-1 min-w-[200px]');
    info.append(el('p','font-heading text-xl font-black text-navy-900',nameOf(top.u)));
+   if(top.u&&top.u.username) info.append(el('p','text-sm font-bold text-slate-600','@'+top.u.username));
    if(top.u&&top.u.email) info.append(el('p','text-sm text-slate-500 break-all',top.u.email));
    if(top.u&&top.u.phone) info.append(el('p','text-sm text-slate-500',top.u.phone));
    info.append(el('p','text-xs text-slate-500 mt-1','آخر نشاط: '+when(top.lastAt)+' — إجمالي النشاطات: '+top.total));
@@ -4574,7 +4576,8 @@ html:not(.dark) .aw-row{background:rgba(255,255,255,.75);border-color:rgba(14,16
    const t=n=>sb.rpc('admin_list_rows',{tbl:n,lim:5000});
    const [u,r]=await Promise.all([sb.rpc('admin_list_users'),t('requests')]);
    const bad=[u,r].find(x=>x.error); if(bad) throw bad.error;
-   const users=new Map((Array.isArray(u.data)?u.data:[]).map(x=>[String(x.id),x]));
+   const ulist=Array.isArray(u.data)?u.data:[]; if(window.rayAttachUsernames) await window.rayAttachUsernames(ulist);
+   const users=new Map(ulist.map(x=>[String(x.id),x]));
    const map=new Map();
    const add=(rows,key,ok,label)=>(Array.isArray(rows)?rows:[]).forEach(row=>{
     if(!row.user_id) return;
@@ -4596,6 +4599,7 @@ html:not(.dark) .aw-row{background:rgba(255,255,255,.75);border-color:rgba(14,16
   const c=el('div','am-card'), total=e.stamps.length, done=Math.floor(total/CARD), cur=total%CARD;
   const top=el('div','row'); top.append(el('b','',nameOf(e.u)),el('span','am-pill',total+' ختم'));
   c.append(top);
+  if(e.u&&e.u.username) c.append(el('div','row','اسم المستخدم: @'+e.u.username));
   if(e.u&&(e.u.email||e.u.phone)) c.append(el('div','row',[e.u.phone,e.u.email].filter(Boolean).join(' — ')));
   if(e.u&&e.u.id&&window.raySid) c.append(el('div','row','رقم العميل (ID): '+window.raySid(e.u.id)));
   /* البطاقة: شبكة من 10 خانات */
@@ -4617,7 +4621,7 @@ html:not(.dark) .aw-row{background:rgba(255,255,255,.75);border-color:rgba(14,16
  }
  function render(){
   const list=$('am-loyalty-list'); list.replaceChildren();
-  const hit=e=>{if(!q)return true;const u=e.u||{};return [nameOf(u),u.email,u.phone,u.id&&window.raySid?window.raySid(u.id):''].filter(Boolean).join(' ').toLowerCase().includes(q);};
+  const hit=e=>{if(!q)return true;const u=e.u||{};return [nameOf(u),u.username,u.email,u.phone,u.id&&window.raySid?window.raySid(u.id):''].filter(Boolean).join(' ').toLowerCase().includes(q);};
   const shown=customers.filter(hit);
   const st=$('am-loyalty-state'); st.className='am-state';
   st.textContent='العملاء: '+customers.length+' — إجمالي الأختام: '+customers.reduce((a,e)=>a+e.stamps.length,0)+' — المعروض: '+shown.length;
@@ -4782,13 +4786,14 @@ html.dark .am-err { color:#f5b5a8; }
             rows.forEach(u => { u.restricted = ids.has(String(u.id)); });
         }
         if (tab.users) usersCache = rows;
+        if (window.rayAttachUsernames) await window.rayAttachUsernames(usersCache);
         render();
     }
 
     function render() {
         const list = $('am-list'), q = $('am-search').value.trim().toLowerCase();
         list.replaceChildren();
-        const um = q ? usersCache.filter(u => [u.name, u.email, u.phone, u.cid].filter(Boolean).join(' ').toLowerCase().includes(q)) : [];
+        const um = q ? usersCache.filter(u => [u.name, u.username, u.email, u.phone, u.cid].filter(Boolean).join(' ').toLowerCase().includes(q)) : [];
         const uids = new Set(um.map(u => String(u.id)));
         const shown = rows.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q) || (r.user_id && uids.has(String(r.user_id))));
         if (!tab.users && um.length) {
@@ -4871,7 +4876,7 @@ html.dark .am-err { color:#f5b5a8; }
 
     function userCard(u) {
         const c = el('div', 'am-card');
-        [['رقم العميل (ID)', u.cid], ['الاسم', u.name], ['البريد', u.email], ['الجوال', u.phone], ['التسجيل', fmt(u.created_at)], ['آخر دخول', fmt(u.last_sign_in_at)], ['الحساب', u.confirmed ? 'مؤكد' : 'غير مؤكد']].forEach(([k, v]) => { if (!v) return; const row = el('div', 'row'); row.append(el('b', '', k + ':'), el('span', '', String(v))); c.append(row); });
+        [['رقم العميل (ID)', u.cid], ['الاسم', u.name], ['اسم المستخدم', u.username ? '@' + u.username : ''], ['البريد', u.email], ['الجوال', u.phone], ['التسجيل', fmt(u.created_at)], ['آخر دخول', fmt(u.last_sign_in_at)], ['الحساب', u.confirmed ? 'مؤكد' : 'غير مؤكد']].forEach(([k, v]) => { if (!v) return; const row = el('div', 'row'); row.append(el('b', '', k + ':'), el('span', '', String(v))); c.append(row); });
         const acts = el('div', 'acts');
         if (u.restricted) { c.style.borderColor = '#b3261e'; const p = el('span', 'am-pill', 'مقيّد'); p.style.background = 'rgba(179,38,30,.18)'; p.style.color = '#b3261e'; acts.append(p); }
         if (u.is_admin) acts.append(el('span', 'am-pill', 'مسؤول'));
@@ -5093,6 +5098,20 @@ html.dark .am-err { color:#f5b5a8; }
     $('am-delete').addEventListener('click', () => editing && removeRow(editing));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (waBox && waBox.classList.contains('open')) waBox.classList.remove('open'); else if ($('am-editor').classList.contains('open')) close('am-editor'); else close('am-modal'); } });
 })();
+</script>
+<script>
+// ===== أسماء المستخدمين للعملاء (من دالة admin_list_usernames في Supabase) =====
+window.rayAttachUsernames = async function (arr) {
+    try {
+        if (typeof sb === 'undefined' || !sb || !Array.isArray(arr)) return;
+        const c = window.__rayUsernames;
+        if (!c || Date.now() - c.t > 60000) {
+            const r = await sb.rpc('admin_list_usernames');
+            window.__rayUsernames = { t: Date.now(), m: new Map((!r.error && Array.isArray(r.data)) ? r.data.map(x => [String(x.user_id), x.username]) : []) };
+        }
+        arr.forEach(u => { const n = u && u.id != null ? window.__rayUsernames.m.get(String(u.id)) : null; if (n) u.username = n; });
+    } catch (e) { console.error(e); }
+};
 </script>
 </body>
 </html>
